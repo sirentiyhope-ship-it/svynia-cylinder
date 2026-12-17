@@ -336,6 +336,10 @@ const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[’'`]/g,'').replace
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function sim(x,y){x=norm(x);y=norm(y);if(!x||!y)return 0;return Math.max(0,Math.round(100*(1-lev(x,y)/Math.max(x.length,y.length))))}
 
+const IDEAS={0:[["добр"],["веч","день","здрав","прив"]],7:[["не зна","незна"],["сказа","каза","поясн"]],15:[["вод"],["крот","замул","мул","бруд"]],23:[["впал","упал","впав","упав","пада"],["колод","криниц"]],29:[["не зна","незна"],["чолов","добр"]],78:[["побалак","поговор","порад"],["шо роб","що роб","робит"],["люд","гука","клика","сусід"]],94:[["здоров","велик","важк"],["голов"],["летіл","літил","лете","впал","пада"]],128:[["жінк","жон","дружин"],["щас","зараз","сьогодн"],["утр","ранк","завтр"]],148:[["колод"],["продал","попрод","продав"]],163:[["кол","різа","зарі","забит"],["завтр"]],175:[["заберу","забрат","приїд","привез"],["скільк","скіки","скока"],["люд","чолов"]],192:[["закол","зарі","різа"],["там","в колод","внизу"]],220:[["тіліпа","теліпа","бовта","плава","болта","гойда"]],229:[["бог"],["здоров","дякую","спасиб"]],250:[["поїзд","електричк"],["ходе","ходит","їзд","їде"]],270:[["шість","6"],["чарк","випи","горілк","пив"]],277:[["жінк"],["чолов"],["прийд","прид"]],294:[["витягн","дістан","витяг"],["почист","чистк"],["три тисяч","3000","три штуки","3 тис"]],307:[["побалак","поговор"],["подив","глян","поміря"],["здох","помер","дохл"]],320:[["бог"],["здоров"]],
+1:[["шо там","що там","що трап","що слу","шо слу","шо таке","що таке"],["колод","почист","вичист","чист"]],24:[["йолки","ялинк","ой","ого","матір","блин","палки"]],43:[["поїдем","поїхал","їдем","поїду"]],54:[["вірьовк","верьовк","мотузк","канат","трос"],["харош","хорош","добр","міцн","товст"]],66:[["утр","ранк","зранк"]],71:[["поним","розумі","поня"],["фанар","фонар","ліхтар","світ"]],86:[["скільк","скіки","скока"],["кілогр","кіло","важ","вага"]],102:[["блять","бля","йоп","хух","ох","йо"]],115:[["лібьод","лебід","лебёд","лебедк","лібідк","лебидк"],["бра","взя","треба","нада","тре"]],131:[["утр","ранк","зранк","завтр"]],146:[["баран","ворот"],["єсть","є","маєш","есть"]],165:[["закол","зарізал","кололи"]],184:[["ні","не"],["таких","такого","більш","важч"],["причеп","чіпл","цепл","вита","тяга"]],200:[["закол","заріж"],["впуст","спуст","опуст"]],221:[["фонар","фанар","ліхтар","світ"],["диви","гляд","світ"]],231:[["побалак","поговор","розсуд","подума"]],257:[["ромн"],["дорог"]],273:[["другог","іншого","тверез"],["не пив","непив","тверез"]],296:[["да","так","ага","добре"],["согла","згод","погод"]],313:[["підчеп","зачеп","причеп","чіпл"],["собак","пса"],["свин","порос"]]};
+const loose=s=>norm(s).replace(/[іїиы]/g,'и').replace(/[єэ]/g,'е').replace(/[ьъ]/g,'').replace(/ґ/g,'г');
+function score(u,t){const w=sim(u,t.text),ids=IDEAS[t.i];if(!ids)return{p:w,w,s:null};const tx=' '+loose(u)+' ',ws=tx.trim().split(' ');let h=0;for(const id of ids)if(id.some(st=>{st=loose(st);return st.includes(' ')?tx.includes(' '+st):ws.some(x=>x.startsWith(st))}))h++;const s=Math.round(100*h/ids.length);return{p:Math.round(Math.max(w,0.4*w+0.6*s)),w,s}}
 const box=$('gbox');
 let G=null,yt=null,ytReady=false,timer=null,apiAsked=false;
 function loadYT(){if(apiAsked)return;apiAsked=true;window.onYouTubeIframeAPIReady=makePlayer;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{if(G)G.mute=true};document.head.appendChild(s)}
@@ -362,8 +366,8 @@ function next(){/* play from current shown line to user's next turn */
  const tgt=upto(),a=G.shown<S.length?S[G.shown][0]-1.2:END,b=G.k<TURNS[G.r].length?Math.max(T().i>0?S[T().i-1][0]+0.3:0,T().t-1.6):END;
  G.phase='play';paint();
  play(a,b,tgt,()=>{if(G.k<TURNS[G.r].length){G.phase='answer';G.o=null}else G.phase='final';paint()})}
-function answered(txt,pct){const t=T();G.scores.push(pct);
- G.mine[t.i]=`<div class="b mine"><small>Ти сказав · <span>${pct}%</span></small>${esc(txt)}</div>`;
+function answered(txt,pct,det){const t=T();G.scores.push(pct);
+ G.mine[t.i]=`<div class="b mine"><small>Ти сказав · <span>${pct}%</span>${det?` (слова ${det.w}%, суть ${det.s}%)`:''}</small>${esc(txt)}</div>`;
  G.k++;next()}
 function paint(){if(!G)return;const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
  const done=G.scores.length,avg=done?Math.round(G.scores.reduce((a,b)=>a+b,0)/done):0;
@@ -391,7 +395,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.id==='go')return next();
  if(b.dataset.mode){G.mode=b.dataset.mode;return paint()}
  if(b.dataset.k!=null&&G.phase==='answer'){const ch=G.o[+b.dataset.k],t=T();return answered(ch,ch===t.text?100:sim(ch,t.text)>=90?100:0)}
- if(b.id==='say'){const v=$('ta').value.trim();if(!v)return;return answered(v,sim(v,T().text))}
+ if(b.id==='say'){const v=$('ta').value.trim();if(!v)return;const r=score(v,T());return answered(v,r.p,r.s==null?null:r)}
  if(b.id==='skip')return answered('…',0);
  if(b.dataset.f!=null){G.final=G.fo[+b.dataset.f];G.scores.push(G.final===HOLY.a?100:0);G.phase='end';stop();return paint()}
 });
