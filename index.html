@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вага свині через циліндр</title>
+<meta name="claude:search" content="Інтерактивна 3D-модель, що показує, як оцінити вагу свині, уявивши її циліндром. Повзунок перетворює свиню на циліндр, а кнопки кроків ведуть від обхвату й довжини до радіуса, об'єму та маси через густину. Модель можна обертати мишею чи пальцем; схоже на шкільну задачу з геометрії про об'єм циліндра.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4e6c9,#1d1611);--ink:light-dark(#2b1d13,#f6e9d6);--soft:light-dark(#6e5a48,#bba68f);--stage:light-dark(#e8cf9c,#2a2018);--panel:light-dark(#fffaf0,#2a211a);--line:light-dark(#dcc7a2,#4a3a2c);--pink:#ee8fa6;--acc:light-dark(#c8371e,#ff6a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:22px 16px 14px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;color:var(--soft);max-width:68ch}
+main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;height:min(70vh,640px);min-height:360px;touch-action:none;align-self:start}
+@media(min-width:901px){#stage{position:sticky;top:12px}}
+#stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:500;white-space:nowrap;transition:opacity .3s}
+.lbl.big{font-size:22px;font-weight:700;background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);pointer-events:none}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-6px}
+.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{font-size:13px;color:var(--soft);display:block}
+input[type=number]{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);flex:1}
+button:disabled{opacity:.4;cursor:default}
+.count{font-size:13px;color:var(--soft);min-width:5em;text-align:center}
+ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{border-left:3px solid var(--line);padding:4px 0 4px 12px;cursor:pointer}
+li.on{border-color:var(--acc)}
+li.future{display:none}
+li b{display:block;font-size:15px}
+li .f{font-size:15px;margin-top:2px}
+li .r{font-size:20px;font-weight:700;color:var(--acc)}
+li:not(.on) .x{display:none}
+li .x{font-size:14px;color:var(--soft);margin-top:4px}
+.total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.total strong{font-size:40px;line-height:1;color:var(--acc)}
+.total span{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){.lbl{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Скільки важить свиня, якщо вона циліндр</h1>
+<p>Довжина 158 см, обхват 156 см. Уявляємо свиню циліндром, рахуємо його об'єм, а масу знаходимо через густину. Модель можна крутити мишею чи пальцем.</p>
+</header>
+<main>
+<div id="stage">
+<div class="lbl" id="lL"></div><div class="lbl" id="lC"></div><div class="lbl" id="lR"></div><div class="lbl" id="lS"></div><div class="lbl big" id="lM"></div>
+<div class="hint">Тягни, щоб обертати · колесо або два пальці, щоб наблизити</div>
+</div>
+<aside>
+<div class="card">
+<h2>Ідеалізація</h2>
+<div class="row"><span>Свиня</span><span id="tv">0%</span><span>Циліндр</span></div>
+<input type="range" id="t" min="0" max="100" value="0" aria-label="Ступінь ідеалізації до циліндра">
+</div>
+<div class="card">
+<div class="inputs">
+<div><label for="L">Довжина, см</label><input type="number" id="L" value="158" min="50" max="250"></div>
+<div><label for="C">Обхват, см</label><input type="number" id="C" value="156" min="50" max="250"></div>
+<div><label for="rho">Густина, кг/м³</label><input type="number" id="rho" value="1000" min="800" max="1200" step="10"></div>
+</div>
+</div>
+<div class="card">
+<div class="nav"><button id="back" aria-label="Попередній крок">Назад</button><span class="count" id="cnt"></span><button class="go" id="next">Вперед</button></div>
+<ol id="steps"></ol>
+</div>
+<div class="card total"><strong id="tot"></strong><span id="totx"></span></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={t:0,step:0,L:158,C:156,rho:1000};
+let tT=0,fill=1;
+const lerp=(a,b,k)=>a+(b-a)*k;
+const sm=k=>k*k*(3-2*k);
+const f=(x,d=1)=>x.toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const PI=Math.PI;
+
+/* ---------- three ---------- */
+const stage=$('stage');
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(ren.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,1,0.01,50);
+cam.position.set(1.9,1.35,2.9);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);
+ctl.target.set(0,0.3,0);ctl.enableDamping=true;ctl.minDistance=0.8;ctl.maxDistance=6;ctl.maxPolarAngle=PI*0.495;ctl.enablePan=false;
+scene.add(new THREE.HemisphereLight(0xfff4e6,0x7a5a3a,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(2,4,3);scene.add(sun);
+const back=new THREE.DirectionalLight(0xffe0d0,0.3);back.position.set(-3,2,-2);scene.add(back);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2.4,72),new THREE.MeshLambertMaterial({color:0xb99258}));
+ground.rotation.x=-PI/2;scene.add(ground);
+const grid=new THREE.PolarGridHelper(2.4,16,8,72,0xb68f52,0xb68f52);grid.position.y=0.002;scene.add(grid);
+
+const pinkC=new THREE.Color(0xf2a0b3),cylC=new THREE.Color(0xf6b7c4);
+const bodyMat=new THREE.MeshStandardMaterial({color:0xf2a0b3,roughness:0.65,side:THREE.DoubleSide,transparent:true});
+const wireMat=new THREE.MeshBasicMaterial({color:0x8a2c3c,wireframe:true,transparent:true,opacity:0});
+const pinkMat=new THREE.MeshStandardMaterial({color:0xf2a0b3,roughness:0.65});
+const darkMat=new THREE.MeshStandardMaterial({color:0x3a2020,roughness:0.4});
+const snoutMat=new THREE.MeshStandardMaterial({color:0xe7849c,roughness:0.6});
+const accMat=new THREE.MeshStandardMaterial({color:0xc8371e,roughness:0.4,emissive:0x400a00});
+
+/* body: tube along x with caps */
+const NX=64,NA=48,RINGS=NX+5;
+const pos=new Float32Array(RINGS*(NA+1)*3);
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const ix=[];
+for(let i=0;i<RINGS-1;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;ix.push(a,a+1,b,b,a+1,b+1)}
+geo.setIndex(ix);
+const body=new THREE.Mesh(geo,bodyMat);scene.add(body);
+const wire=new THREE.Mesh(geo,wireMat);scene.add(wire);
+
+function prof(u,R,t){const rp=R*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.8)),0.45)*(1+0.05*(u<0?-u:0));return lerp(rp,R,t)}
+
+/* head */
+const head=new THREE.Group();scene.add(head);
+const skull=new THREE.Mesh(new THREE.SphereGeometry(0.16,32,24),pinkMat);skull.scale.set(1.15,0.95,0.95);head.add(skull);
+const snout=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.085,0.09,32),snoutMat);snout.rotation.z=PI/2;snout.position.set(0.2,-0.03,0);head.add(snout);
+for(const z of[-0.028,0.028]){const n=new THREE.Mesh(new THREE.SphereGeometry(0.016,12,8),darkMat);n.position.set(0.245,-0.03,z);n.scale.x=0.4;head.add(n)}
+for(const z of[-0.075,0.075]){const e=new THREE.Mesh(new THREE.SphereGeometry(0.02,12,8),darkMat);e.position.set(0.13,0.05,z);head.add(e);
+ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.13,16),pinkMat);ear.position.set(0.02,0.15,z*1.3);ear.rotation.set(z>0?0.5:-0.5,0,-0.5);head.add(ear)}
+/* legs */
+const legs=[];
+for(const x of[-0.33,0.3])for(const z of[-0.5,0.5]){const g=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.055,1,16),pinkMat);scene.add(g);
+ const h=new THREE.Mesh(new THREE.CylinderGeometry(0.057,0.057,0.04,16),darkMat);scene.add(h);legs.push({g,h,x,z})}
+/* tail */
+const tail=new THREE.Mesh(new THREE.TorusGeometry(0.04,0.011,8,24,PI*1.7),pinkMat);scene.add(tail);
+
+/* measuring parts */
+const tape=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,10,96),accMat);tape.geometry.rotateY(PI/2);scene.add(tape);
+const rodG=new THREE.CylinderGeometry(1,1,1,12);
+const rod=()=>{const m=new THREE.Mesh(rodG,accMat);scene.add(m);return m};
+const lenRod=rod(),tick1=rod(),tick2=rod(),radRod=rod();
+const Y=new THREE.Vector3(0,1,0);
+function setRod(m,a,b,th){const d=b.clone().sub(a),l=d.length();m.position.copy(a).add(b).multiplyScalar(0.5);m.scale.set(th,l,th);m.quaternion.setFromUnitVectors(Y,d.normalize())}
+const capG=new THREE.CircleGeometry(1,64);capG.rotateY(PI/2);
+const cap=new THREE.Mesh(capG,new THREE.MeshBasicMaterial({color:0xc8371e,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));scene.add(cap);
+const fillG=new THREE.CylinderGeometry(1,1,1,64,1);fillG.rotateZ(PI/2);
+const fillM=new THREE.Mesh(fillG,new THREE.MeshStandardMaterial({color:0xc8371e,transparent:true,opacity:0.45,depthWrite:false,roughness:0.5}));scene.add(fillM);
+const ghostG=new THREE.CylinderGeometry(1,1,1,40,10,true);ghostG.rotateZ(PI/2);
+const ghost=new THREE.Mesh(ghostG,new THREE.MeshBasicMaterial({color:0xc8371e,wireframe:true,transparent:true,opacity:0.35}));scene.add(ghost);
+
+/* ---------- maths ---------- */
+function calc(){const r=S.C/(2*PI),A=PI*r*r,V=A*S.L,m=S.rho*V/1e6,farm=S.C*S.C*S.L/14400;return{r,A,V,m,farm,k:farm/(V/1000)}}
+
+function steps(c){return[
+ {h:'0. Ідеалізація',f:'Свиня → циліндр',x:'Пересунь повзунок вгору: свиня стає циліндром тієї ж довжини та обхвату. Або тисни «Вперед».'},
+ {h:'1. Дано',f:`L = ${S.L} см, C = ${S.C} см`,x:'Довжина циліндра дорівнює довжині тулуба, а обхват грудей стає колом його основи.'},
+ {h:'2. Радіус основи',f:`r = C / 2π = ${S.C} / ${f(2*PI,3)}`,r:`r ≈ ${f(c.r,2)} см`,x:'Довжина кола C = 2πr, звідси r = C / 2π.'},
+ {h:'3. Площа основи',f:`S = πr² = ${f(PI,4)} × ${f(c.r,2)}²`,r:`S ≈ ${f(c.A,0)} см²`,x:'Те саме, що C² / 4π. Це зафарбований круг на торці.'},
+ {h:'4. Об\'єм циліндра',f:`V = S × L = ${f(c.A,0)} × ${S.L}`,r:`V ≈ ${f(c.V,0)} см³ ≈ ${f(c.V/1e6,3)} м³`,x:`Тобто приблизно ${f(c.V/1000,0)} літрів. Круг основи «проїжджає» всю довжину.`},
+ {h:'5. Маса',f:`m = ρ × V = ${S.rho} × ${f(c.V/1e6,4)}`,r:`m ≈ ${f(c.m,0)} кг`,x:'Тіло свині майже як вода: жир легший (близько 900 кг/м³), м\'язи важчі (близько 1060). Густину можна змінити вгорі.'},
+ {h:'6. Перевірка реальністю',f:`C² × L / 14400 = ${f(c.farm,0)} кг`,r:`свиня заповнює ≈ ${f(c.k*100,0)}% циліндра`,x:'Справжня свиня звужується до голови й хвоста, тому циліндр завищує. Фермерська формула (обхват² × довжина / 400 у дюймах і фунтах, перерахована на сантиметри й кілограми) дає менше число. Різниця й видна між свинею та каркасом циліндра.'}
+]}
+
+function render(){
+ const c=calc(),st=steps(c);
+ $('steps').innerHTML=st.map((s,i)=>`<li data-i="${i}" class="${i===S.step?'on':''} ${i>S.step?'future':''}"><b>${s.h}</b><div class="f">${s.f}</div>${s.r?`<div class="r">${s.r}</div>`:''}<div class="x">${s.x}</div></li>`).join('');
+ $('cnt').textContent=`Крок ${S.step} з 6`;
+ $('back').disabled=S.step===0;$('next').disabled=S.step===6;
+ $('tot').textContent=`≈ ${f(c.m,0)} кг`;
+ $('totx').textContent=`циліндр при ρ = ${S.rho} кг/м³ · фермерська формула ≈ ${f(c.farm,0)} кг`;
+ $('lL').textContent=`L = ${S.L} см`;$('lC').textContent=`C = ${S.C} см`;$('lR').textContent=`r ≈ ${f(c.r,1)} см`;
+ $('lS').textContent=`S ≈ ${f(c.A,0)} см²`;
+ $('lM').textContent=S.step===6?`≈ ${f(c.farm,0)} кг`:S.step>=5?`≈ ${f(c.m,0)} кг`:`V ≈ ${f(c.V/1000,0)} л`;
+}
+
+function go(n){
+ S.step=Math.max(0,Math.min(6,n));
+ if(S.step>=1&&S.step<=5)tT=1;
+ if(S.step===6)tT=0;
+ if(S.step===4)fill=0;
+ render();save();
+}
+$('next').onclick=()=>go(S.step+1);
+$('back').onclick=()=>go(S.step-1);
+$('steps').onclick=e=>{const li=e.target.closest('li');if(li)go(+li.dataset.i)};
+$('t').oninput=e=>{S.t=tT=e.target.value/100;save()};
+for(const k of['L','C','rho'])$(k).oninput=e=>{const v=parseFloat(e.target.value);if(v>0){S[k]=v;render();save()}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(S.step+1);if(e.key==='ArrowLeft')go(S.step-1)});
+
+/* ---------- frame ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lbls=['lL','lC','lR','lS','lM'].map($);
+function place(el,v,show){const p=v.clone().project(cam);const w=stage.clientWidth,h=stage.clientHeight;
+ el.style.transform=`translate(${(p.x+1)/2*w}px,${(1-p.y)/2*h}px) translate(-50%,-50%)`;el.style.opacity=show&&p.z<1?1:0}
+
+function update(){
+ if(S.t!==tT){S.t=reduce?tT:Math.abs(tT-S.t)<0.004?tT:lerp(S.t,tT,0.06);$('t').value=Math.round(S.t*100)}
+ if(fill<1)fill=reduce?1:Math.min(1,fill+0.012);
+ const t=S.t,e=sm(t),L=S.L/100,R=S.C/100/(2*PI);
+ $('tv').textContent=Math.round(t*100)+'%';
+ const sy=lerp(1.08,1,e),sz=lerp(0.94,1,e),legH=0.24*(1-e);
+ const cy=legH+R*sy*lerp(0.86,1,e);
+ // body
+ const side=[];for(let i=0;i<=NX;i++){const u=-1+2*i/NX;side.push([u*L/2,prof(u,R,e)])}
+ const rings=[[-L/2,0],side[0],...side,side[NX],[L/2,0]];
+ let p=0;for(const[x,r]of rings)for(let j=0;j<=NA;j++){const a=2*PI*j/NA;pos[p++]=x;pos[p++]=cy+r*sy*Math.sin(a);pos[p++]=r*sz*Math.cos(a)}
+ geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
+ bodyMat.color.copy(pinkC).lerp(cylC,e);
+ const vol=S.step===4&&fill<1;
+ bodyMat.opacity=S.step===4?0.35:S.step===6?0.92:1;bodyMat.depthWrite=bodyMat.opacity===1;
+ wireMat.opacity=0.07*e;
+ // head, legs, tail
+ const hs=1-e;head.visible=hs>0.01;head.scale.setScalar(Math.max(hs,0.001));
+ head.position.set(L/2+0.1*hs-0.02,cy+0.04*hs,0);
+ for(const l of legs){const v=legH>0.005;l.g.visible=l.h.visible=v;if(!v)continue;
+  const x=l.x*L*1.05,z=l.z*R;l.g.scale.set(1,legH+0.06,1);l.g.position.set(x,(legH+0.06)/2,z);l.h.position.set(x,0.02,z)}
+ tail.visible=hs>0.01;tail.scale.setScalar(Math.max(hs,0.001));tail.position.set(-L/2-0.03,cy+0.1,0);tail.rotation.y=PI/2;
+ // tape around chest
+ const xg=L*0.2,rg=prof(xg/(L/2),R,e);
+ tape.position.set(xg,cy,0);tape.scale.set(0.3,rg*sy*1.015,rg*sz*1.015);
+ tape.visible=S.step!==4;
+ // length rod
+ const zl=R*sz+0.12,yl=0.03;
+ setRod(lenRod,V3(-L/2,yl,zl),V3(L/2,yl,zl),0.007);
+ setRod(tick1,V3(-L/2,yl-0.03,zl),V3(-L/2,yl+0.06,zl),0.006);
+ setRod(tick2,V3(L/2,yl-0.03,zl),V3(L/2,yl+0.06,zl),0.006);
+ // radius + cap
+ const showR=S.step>=2&&S.step<=3&&e>0.95;
+ radRod.visible=showR;if(showR)setRod(radRod,V3(L/2+0.004,cy,0),V3(L/2+0.004,cy+R,0),0.008);
+ cap.visible=S.step===3&&e>0.95;cap.position.set(L/2+0.003,cy,0);cap.scale.set(1,R,R);
+ fillM.visible=S.step===4&&e>0.95;const fl=L*sm(fill);fillM.scale.set(Math.max(fl,0.001),R*1.004,R*1.004);fillM.position.set(-L/2+fl/2,cy,0);
+ cap.visible=cap.visible||fillM.visible;if(fillM.visible)cap.position.x=-L/2+fl+0.003;
+ ghost.visible=S.step===6;ghost.scale.set(L,R*1.003,R*1.003);ghost.position.set(0,cy,0);
+ // labels
+ place(lbls[0],V3(0,yl+0.06,zl),true);
+ place(lbls[1],V3(xg,cy+rg*sy+0.08,0),S.step!==4);
+ place(lbls[2],V3(L/2+0.1,cy+R/2,0),showR&&S.step===2);
+ place(lbls[3],V3(L/2+0.02,cy-R*0.45,0),S.step===3&&e>0.95);
+ place(lbls[4],V3(0,cy+R+0.22,0),S.step>=4);
+}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.5?2*Math.atan(Math.tan(19*PI/180)*1.5/cam.aspect)*180/PI:38;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+function loop(){update();ctl.update();ren.render(scene,cam);requestAnimationFrame(loop)}
+
+/* ---------- state across reloads ---------- */
+function save(){}
+const hot=window.claude?.hot;
+function start(d){
+ if(d&&typeof d==='object')for(const k of['t','step','L','C','rho'])if(typeof d[k]==='number')S[k]=d[k];
+ tT=S.t;$('t').value=Math.round(S.t*100);$('L').value=S.L;$('C').value=S.C;$('rho').value=S.rho;
+ hot?.snapshot?.(()=>({...S,t:tT}));
+ size();render();loop();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
