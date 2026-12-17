@@ -358,7 +358,7 @@ function play(a,b,stopIdx,done){stop();
  timer=setInterval(()=>{const ct=yt.getCurrentTime?yt.getCurrentTime():0;let n=G.shown;while(n<stopIdx&&S[n][0]<=ct)n++;reveal(n);if(ct>=b||yt.getPlayerState&&yt.getPlayerState()===0){reveal(stopIdx);stop();done()}},150)}
 function upto(){return G.k<TURNS[G.r].length?T().i:S.length}
 function next(){/* play from current shown line to user's next turn */
- const tgt=upto(),a=G.shown<S.length?S[G.shown][0]-0.6:END,b=G.k<TURNS[G.r].length?T().t-0.4:END;
+ const tgt=upto(),a=G.shown<S.length?S[G.shown][0]-1.2:END,b=G.k<TURNS[G.r].length?Math.max(T().i>0?S[T().i-1][0]+0.3:0,T().t-1.6):END;
  G.phase='play';paint();
  play(a,b,tgt,()=>{if(G.k<TURNS[G.r].length){G.phase='answer';G.o=null}else G.phase='final';paint()})}
 function answered(txt,pct){const t=T();G.scores.push(pct);
