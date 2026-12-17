@@ -89,6 +89,15 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid va
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .side p{margin:6px 0;font-size:15px;color:var(--soft)}
 .big{font-size:44px;font-weight:700;color:var(--acc);line-height:1}
+.callhead{display:none;text-align:center;padding:18px 8px 8px}
+.sim.call .chat{display:none}.sim.call .callhead{display:block}
+.callhead svg{width:110px;height:110px}.callhead b{display:block;font-size:24px;margin-top:6px}
+#ctime{color:var(--soft);font-variant-numeric:tabular-nums}
+#cstat{font-size:19px;margin:14px 0 4px;min-height:28px}
+#flash{font-size:34px;font-weight:700;color:var(--acc);min-height:44px}
+.pulse{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);margin-right:8px;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 .fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
 @media(prefers-reduced-motion:reduce){.lbl,.bar i{transition:none}}
 </style>
@@ -348,7 +357,7 @@ function makePlayer(){const el=$('ytp');if(!el||!window.YT||!YT.Player)return;yt
 
 function menu(){stop();G=null;yt=null;ytReady=false;box.innerHTML='<div class="roles">'+Object.entries(ROLES).map(([k,r])=>`<button class="role" data-r="${k}">${r.icon}<div><b>${r.name}</b><span>${r.sub}</span></div></button>`).join('')+'</div>'}
 function start(r){stop();G={r,k:0,shown:0,phase:'ready',mode:G?.mode||'choice',mute:false,scores:[],mine:{},final:null};
- box.innerHTML=`<div class="sim"><div class="q"><div class="chat" id="chat" aria-live="polite"></div><div class="turn" id="turn"></div></div>
+ const O=r==='g'?'m':'g';box.innerHTML=`<div class="sim"><div class="q"><div class="callhead">${O==='m'?WELL:PIG}<b>${NAME[O]}</b><div id="ctime">00:00</div><div id="cstat" aria-live="polite"></div><div id="flash" aria-live="polite"></div></div><div class="chat" id="chat" aria-live="polite"></div><div class="turn" id="turn"></div></div>
  <div class="q side"><div class="yt"><div id="ytp"></div></div><p id="prog"></p><div class="bar"><i id="pbar"></i></div><p id="avg"></p><div class="row2"><button id="gm">Змінити роль</button><button id="mute" aria-pressed="false">Без звуку</button></div></div></div>`;
  ytReady=false;yt=null;if(window.YT&&YT.Player)makePlayer();else loadYT();
  setTimeout(()=>{if(G&&!ytReady&&G.phase==='ready'){G.mute=true;paint()}},8000);
@@ -370,17 +379,34 @@ function next(){/* play from current shown line to user's next turn */
 function answered(txt,pct,det){const t=T();G.scores.push(pct);
  G.mine[t.i]=`<div class="b mine"><small>Ти сказав · <span>${pct}%</span>${det?` (слова ${det.w}%, суть ${det.s}%)`:''}</small>${esc(txt)}</div>`;
  G.k++;next()}
-function paint(){if(!G)return;const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
+function SEG(){return `<div class="seg"><button data-mode="choice" aria-pressed="${G.mode==='choice'}">Варіанти</button><button data-mode="type" aria-pressed="${G.mode==='type'}">Вручну</button>${SR?`<button data-mode="call" aria-pressed="${G.mode==='call'}">Live-дзвінок</button>`:''}</div>`}
+const OTHER=()=>NAME[G.r==='g'?'m':'g'];
+function flash(p){const f=$('flash');if(!f)return;f.textContent=p+'%';clearTimeout(flash.t);flash.t=setTimeout(()=>{const g=$('flash');if(g)g.textContent=''},2600)}
+function listen(){if(!SR||rec||!G)return;let fin='';try{rec=new SR()}catch(e){G.micErr='start';return paint()}rec.lang='uk-UA';rec.interimResults=false;rec.continuous=false;
+ rec.onresult=ev=>{fin=[...ev.results].map(r=>r[0].transcript).join(' ')};
+ rec.onerror=ev=>{if(G)G.micErr=ev.error};
+ rec.onend=()=>{rec=null;if(!G)return;if(fin.trim()){G.micErr=null;if(G.phase==='answer'){const r=score(fin,T());flash(r.p);answered(fin,r.p,r)}else if(G.phase==='final'){const ok=/велик|пасх|паск|воскр/i.test(fin);G.final=ok?HOLY.a:fin;G.scores.push(ok?100:0);flash(ok?100:0);G.phase='end';paint()}}else{G.micErr=G.micErr||'no-speech';paint()}};
+ try{rec.start();G.micErr=null}catch(e){rec=null;G.micErr='start'}paint()}
+function micMsg(){const e=G.micErr;return !e?'':e==='not-allowed'||e==='service-not-allowed'?'Немає доступу до мікрофона. Дозволь його для сайту й натисни «Говорити».':e==='no-speech'?'Не почув. Натисни «Говорити» і скажи ще раз.':'Мікрофон не запустився. Натисни «Говорити».'}
+function paintCall(){const tb=$('turn'),cs=$('cstat'),btns=`<div class="row2" style="justify-content:center;margin-top:8px"><button class="go" id="mic2">${rec?'Слухаю…':'Говорити'}</button><button id="skip">Не знаю</button><button id="gm">Покласти трубку</button></div>`;
+ if(G.phase==='play'){cs.innerHTML=`<span class="pulse"></span>Говорить ${OTHER()}…`;tb.innerHTML=`<div class="row2" style="justify-content:flex-end">${SEG()}</div>`}
+ else if(G.phase==='answer'||G.phase==='final'){cs.innerHTML=rec?'<span class="pulse"></span>Говори, я слухаю…':G.phase==='final'?HOLY.q:(micMsg()||'Твоя черга');
+  tb.innerHTML=`<div class="row2" style="justify-content:flex-end">${SEG()}</div>`+(G.phase==='final'&&G.micErr?`<p class="src">Скажи назву свята в мікрофон.</p>`:'')+btns+(G.phase==='final'?`<p class="src" style="text-align:center">${micMsg()}</p>`:'');
+  if(!rec&&G.autoFor!==G.phase+G.k){G.autoFor=G.phase+G.k;setTimeout(listen,250)}}
+ else if(G.phase==='ready'){cs.textContent='Вхідний дзвінок…'}
+}
+function paint(){if(!G)return;const simEl=box.querySelector('.sim');if(simEl)simEl.classList.toggle('call',G.mode==='call');const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
  const done=G.scores.length,avg=done?Math.round(G.scores.reduce((a,b)=>a+b,0)/done):0;
  $('prog').textContent=`${R.name}: репліка ${Math.min(G.k+1,n)} з ${n}`;$('pbar').style.width=(done/tot*100)+'%';
  $('avg').innerHTML=done?`Збіг у середньому: <b class="pct">${avg}%</b>`:'Збіг рахується після першої відповіді';
  const m=$('mute');m.setAttribute('aria-pressed',G.mute);m.textContent=G.mute?'Зі звуком':'Без звуку';
  const tb=$('turn');
- if(G.phase==='ready')tb.innerHTML=`<h3>${ytReady||G.mute?'Готово.':'Завантажую запис…'} Ти говориш за: ${NAME[G.r]}</h3><button class="go" id="go">${G.mute?'Почати без звуку':'Почати дзвінок'}</button>`;
+ if(G.mode==='call'&&G.phase!=='end'&&G.phase!=='ready')return paintCall();if(G.mode==='call'&&G.phase==='ready')paintCall();
+ if(G.phase==='ready')tb.innerHTML=`<h3>${ytReady||G.mute?'Готово.':'Завантажую запис…'} Ти говориш за: ${NAME[G.r]}</h3><div class="row2" style="justify-content:space-between"><button class="go" id="go">${G.mute?'Почати без звуку':G.mode==='call'?'Прийняти дзвінок':'Почати дзвінок'}</button>${SEG()}</div>`;
  else if(G.phase==='play')tb.innerHTML=`<h3>${G.mute?'Розмова йде…':'Слухай…'}</h3>`;
  else if(G.phase==='answer'){const t=T();
   if(!G.o){const pool=TURNS[G.r].filter(x=>Math.abs(x.i-t.i)>3&&x.text!==t.text).map(x=>x.text);G.o=shuf([t.text,...shuf(pool).slice(0,3)])}
-  tb.innerHTML=`<div class="row2" style="justify-content:space-between"><h3>Твоя черга, ${NAME[G.r]}</h3><div class="seg"><button data-mode="choice" aria-pressed="${G.mode==='choice'}">Варіанти</button><button data-mode="type" aria-pressed="${G.mode==='type'}">Вручну</button></div></div>`+
+  tb.innerHTML=`<div class="row2" style="justify-content:space-between"><h3>Твоя черга, ${NAME[G.r]}</h3>${SEG()}</div>`+
   (G.mode==='choice'?`<div class="opts">${G.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`:
   `<textarea id="ta" placeholder="Напиши або надиктуй так, як він сказав…" aria-label="Твоя репліка"></textarea><div class="row2" style="margin-top:8px">${SR?'<button id="mic" aria-pressed="false">Говорити в мікрофон</button>':''}<button class="go" id="say">Сказати</button><button id="skip">Не знаю</button></div><p id="micmsg" class="src" style="margin:6px 0 0">${SR?'Розпізнаний текст можна підправити перед тим, як натиснути «Сказати».':'Мікрофон у цьому браузері недоступний, відкрий у Chrome або Safari.'}</p>`);
   if(G.mode==='type')$('ta').focus()}
@@ -390,11 +416,12 @@ function paint(){if(!G)return;const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
 }
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.r)return start(b.dataset.r);
- if(b.id==='gm'||b.id==='gm2')return menu();
+ if(b.id==='gm'||b.id==='gm2'){if(rec)rec.abort();return menu()}
  if(b.id==='again')return start(G.r);
  if(b.id==='mute'){G.mute=!G.mute;if(G.mute)stop();paint();if(G.phase==='play')next();return}
- if(b.id==='go')return next();
- if(b.dataset.mode){G.mode=b.dataset.mode;return paint()}
+ if(b.id==='go'){if(G.mode==='call')G.callStart=Date.now();return next()}
+ if(b.dataset.mode){G.mode=b.dataset.mode;if(G.mode==='call'){G.callStart=G.callStart||Date.now();G.autoFor=G.phase+G.k;paint();if(G.phase==='answer'||G.phase==='final')listen();return}if(rec)rec.abort();return paint()}
+ if(b.id==='mic2'){if(rec){rec.stop();return}return listen()}
  if(b.dataset.k!=null&&G.phase==='answer'){const ch=G.o[+b.dataset.k],t=T();return answered(ch,ch===t.text?100:sim(ch,t.text)>=90?100:0)}
  if(b.id==='mic'){if(rec){rec.stop();return}try{rec=new SR()}catch(err){$('micmsg').textContent='Мікрофон не запустився.';return}rec.lang='uk-UA';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;const ta=$('ta'),base=ta.value.trim()?ta.value.trim()+' ':'';
  rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;ta.value=base+t};
@@ -402,10 +429,11 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  rec.onend=()=>{rec=null;const m=$('mic');if(m){m.textContent='Говорити в мікрофон';m.setAttribute('aria-pressed','false')}};
  try{rec.start();b.textContent='Слухаю… натисни, щоб зупинити';b.setAttribute('aria-pressed','true')}catch(err){rec=null}return}
  if(b.id==='say'){if(rec)rec.abort();const v=$('ta').value.trim();if(!v)return;const r=score(v,T());return answered(v,r.p,r.s==null?null:r)}
- if(b.id==='skip')return answered('…',0);
+ if(b.id==='skip'){if(rec)rec.abort();if(G.phase==='final'){G.final='—';G.scores.push(0);G.phase='end';return paint()}return answered('…',0)}
  if(b.dataset.f!=null){G.final=G.fo[+b.dataset.f];G.scores.push(G.final===HOLY.a?100:0);G.phase='end';stop();return paint()}
 });
 box.addEventListener('keydown',e=>{if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('say').click()}});
+setInterval(()=>{const c=$('ctime');if(c&&G&&G.callStart){const d=(Date.now()-G.callStart)/1000|0;c.textContent=String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0')}},500);
 menu();
 function route(){const g=location.hash==='#game';$('game').hidden=!g;$('calc').hidden=g;if(!g)stop();
  for(const a of document.querySelectorAll('nav a'))(a.hash==='#game')===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
