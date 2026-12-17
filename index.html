@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вага свині через циліндр</title>
-<meta name="claude:search" content="Інтерактивна 3D-модель, що показує, як оцінити вагу свині, уявивши її циліндром. Повзунок перетворює свиню на циліндр, а кнопки кроків ведуть від обхвату й довжини до радіуса, об'єму та маси через густину. Модель можна обертати мишею чи пальцем; схоже на шкільну задачу з геометрії про об'єм циліндра.">
+<meta name="claude:search" content="Інтерактивна 3D-модель, що показує, як оцінити вагу свині, уявивши її циліндром, і вікторина про вірусний дзвінок «Свиня впала в колодязь». Повзунок перетворює свиню на циліндр, а кнопки кроків ведуть від обхвату й довжини до радіуса, об'єму та маси через густину. Модель можна обертати мишею чи пальцем; схоже на шкільну задачу з геометрії про об'єм циліндра.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -50,10 +50,43 @@ li .x{font-size:14px;color:var(--soft);margin-top:4px}
 .total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .total strong{font-size:40px;line-height:1;color:var(--acc)}
 .total span{color:var(--soft);font-size:14px}
-@media(prefers-reduced-motion:reduce){.lbl{transition:none}}
+nav{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;background:var(--panel)}
+nav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff}
+[hidden]{display:none!important}
+#game{max-width:1240px;margin:0 auto;padding:0 16px 40px}
+.well{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){.well{grid-template-columns:minmax(0,1fr)}}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.role{text-align:start;padding:18px;min-height:0;border-radius:14px;background:var(--panel);display:flex;gap:14px;align-items:center}
+.role svg{flex:none;width:84px;height:84px}
+.role b{display:block;font-size:20px}
+.role span{color:var(--soft);font-size:15px;font-weight:400}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.who{font-size:14px;color:var(--soft);margin:0 0 4px}
+.say{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:0 0 6px;font-weight:500}
+.say em{color:var(--acc);font-style:normal}
+.task{color:var(--soft);font-size:15px;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:start;padding:12px 16px;font-weight:400;font-size:17px;line-height:1.3}
+.opts button.ok{background:#2f8f4e;border-color:#2f8f4e;color:#fff}
+.opts button.bad{background:var(--acc);border-color:var(--acc);color:#fff}
+.opts button.ok,.opts button.bad{opacity:1}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.side h3{margin:0 0 6px;font-size:17px}
+.side p{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.big{font-size:44px;font-weight:700;color:var(--acc);line-height:1}
+.gtitle{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:18px 0 8px}
+.src{font-size:13px;color:var(--soft)}
+.src a{color:inherit}
+@media(prefers-reduced-motion:reduce){.lbl,.bar i{transition:none}}
 </style>
 </head>
 <body>
+<nav><a href="#calc">Калькулятор ваги</a><a href="#game">Гра: свиня в колодязі</a></nav>
+<div id="calc">
 <header>
 <h1>Скільки важить свиня, якщо вона циліндр</h1>
 <p>Довжина 158 см, обхват 156 см. Уявляємо свиню циліндром, рахуємо його об'єм, а масу знаходимо через густину. Модель можна крутити мишею чи пальцем.</p>
@@ -83,6 +116,13 @@ li .x{font-size:14px;color:var(--soft);margin-top:4px}
 <div class="card total"><strong id="tot"></strong><span id="totx"></span></div>
 </aside>
 </main>
+</div>
+<section id="game" hidden>
+<h2 class="gtitle">Свиня впала в колодязь: вгадай репліку</h2>
+<p class="task">Гра за вірусним телефонним розіграшем 2023 року. Андрій зі Степуків на Полтавщині дзвонить Генадію Олександровичу, майстру колодязів: «у нас дуже велике горе случилось». Обери роль і дай 10 правильних відповідей.</p>
+<div id="gbox"></div>
+<p class="src">Факти взято з <a href="https://www.youtube.com/watch?v=sMVibM63nfw">запису</a> та статей <a href="https://life.pravda.com.ua/society/2023/04/27/254037/">Української правди</a> й <a href="https://www.unian.ua/curiosities/chi-vizhila-svinya-v-kolodyazi-virusna-istoriya-zahopila-ukrajinciv-znayshli-geroya-zapisu-audio-12237090.html">УНІАН</a>. Репліки взято із субтитрів запису, лайку прибрано.</p>
+</section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -252,9 +292,9 @@ function update(){
  place(lbls[3],V3(L/2+0.02,cy-R*0.45,0),S.step===3&&e>0.95);
  place(lbls[4],V3(0,cy+R+0.22,0),S.step>=4);
 }
-function size(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.5?2*Math.atan(Math.tan(19*PI/180)*1.5/cam.aspect)*180/PI:38;cam.updateProjectionMatrix()}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.5?2*Math.atan(Math.tan(19*PI/180)*1.5/cam.aspect)*180/PI:38;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(stage);
-function loop(){update();ctl.update();ren.render(scene,cam);requestAnimationFrame(loop)}
+function loop(){if(!stage.closest('[hidden]')){update();ctl.update();ren.render(scene,cam)}requestAnimationFrame(loop)}
 
 /* ---------- state across reloads ---------- */
 function save(){}
@@ -266,6 +306,62 @@ function start(d){
  size();render();loop();
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const PIG='<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="44" r="30" fill="#f2a0b3"/><path d="M18 22l8 14-14-2z M66 22l-8 14 14-2z" fill="#e7849c"/><ellipse cx="42" cy="54" rx="13" ry="9" fill="#e7849c"/><circle cx="37" cy="54" r="2.6" fill="#3a2020"/><circle cx="47" cy="54" r="2.6" fill="#3a2020"/><circle cx="32" cy="38" r="3" fill="#3a2020"/><circle cx="52" cy="38" r="3" fill="#3a2020"/></svg>';
+const WELL='<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="16" y="40" width="52" height="34" rx="3" fill="#8a6a4a"/><path d="M16 50h52M16 62h52M34 40v34M50 40v34" stroke="#6b4e33" stroke-width="2"/><path d="M20 40V14M64 40V14M14 14h56" stroke="#5a3d26" stroke-width="5" stroke-linecap="round"/><rect x="30" y="18" width="24" height="10" rx="5" fill="#c8371e"/><path d="M42 28v14" stroke="#3a2a1a" stroke-width="2"/><rect x="36" y="42" width="12" height="9" fill="#3a2a1a"/></svg>';
+const FEST=['Трійця','Івана Купала','Яблучний Спас'];
+const HOLY={who:'Хтось у хаті, 3:33',say:'«…<em>Хрістос Воскрєс!</em>»',task:'Останнє питання: яке свято було, коли записували цю розмову?',a:'Великдень',w:FEST,e:'Посеред розмови чути «Хрістос Воскрєс». Так вітаються на Великдень, тож дзвонили саме на Великдень (квітень 2023).'};
+const MODES={
+gazda:{name:'За газду',sub:'Ти Андрій зі Степуків. Майстер питає, ти відповідаєш.',icon:PIG,qs:[
+{who:'Майстер, 0:02',say:'«Иии… шо там?»',task:'З чого газда почав?',a:'«Вобщим, у нас, чоловіче добрий, дуже велике горе случилось»',w:['«Та нічо, просто так дзвоню»','«Колодязь продаю, недорого»','«Жінка виграла в лотерею»'],e:'Саме так: «у нас чоловіче добрий… дуже велике горе случилось».'},
+{who:'Майстер, 0:11',say:'«Кажіть мені»',task:'Що сталося?',a:'«Не забули закрить кришку, і вибігло порося, і впало в колодязь»',w:['«Корова залізла на хату»','«Кіт у димарі застряг»','«Кроти трактор украли»'],e:'«Не забули закрить кришку… і вибігла порося… і впало в колодязь».'},
+{who:'Майстер, 2:12',say:'«Ааа, скільки його кілограм?»',task:'Скільки важить свиня?',a:'«Та воно не величке… кілограм 180, 170»',w:['«Кіло тридцять, порося ще»','«Пів тонни, не менше»','«Як кіт, кіло п’ять»'],e:'«Та воно не величке», а тоді «кілограм 180, 170». Наш калькулятор на першій вкладці рахує в тому ж порядку.'},
+{who:'Майстер, 2:55',say:'«А скільки метрів у колодязі?»',task:'Яка глибина?',a:'«24 метра»',w:['«Метри три»','«Сто метрів»','«По коліна»'],e:'Газда каже: «24 метра». Майстер: «Там же глибоко».'},
+{who:'Майстер, 2:31',say:'«Хто на шо… воно случилось?»',task:'Як свиня впала?',a:'«Воно ж летіло головою туди»',w:['«Солдатиком, ногами вниз»','«На спину, як у ванну»','«По драбині злізло»'],e:'«Воно ж літило головою туди».'},
+{who:'Майстер, 2:40',say:'«Воно живе?»',task:'Що відповідає газда?',a:'«Ну, кричить шось там»',w:['«Спить собі тихенько»','«Плаває, йому там добре»','«Пісні співає»'],e:'«Ну кричить шось там», а раніше: «Кричить там… чи воно може там поламало… чи ногу, чи руки».'},
+{who:'Майстер, 4:50',say:'«Так шо ж воно, як вийшло?»',task:'Чия це вина?',a:'«Жінка пішла підчищать і одкрила базок, а воно вискочило»',w:['«Сусід штовхнув»','«Саме кришку відсунуло»','«Трактор налякав»'],e:'«Жінка пішла підчищать… і одкрила базок… а воно вискочило».'},
+{who:'Майстер, 3:38',say:'«Чи щас? Чи до утра дожидать?»',task:'Що каже газда?',a:'«Та ні, ні, воно втопиться!»',w:['«Та хай до весни посидить»','«Давайте після жнив»','«Як вам зручно, ми не спішимо»'],e:'«Та ні, ні, воно втопиться». А до того: «Немедляно нада їхать!»'},
+{who:'Майстер, 7:56',say:'«Почистить колодязь… три тисячі я візьму»',task:'Як погоджується газда?',a:'«ДА! Ми вам їсти дамо!»',w:['«Дорого, бувайте»','«Давайте за тисячу»','«Свинею розрахуюсь»'],e:'«І почистите, три тисячі да?» — «ДА!» — «Ви согласні?» — «Согласєн!» — «Ми вам їсти дамо».'},
+HOLY]},
+master:{name:'За витягальника',sub:'Ти Генадій Олександрович. Продовж репліку його говором.',icon:WELL,qs:[
+{who:'Газда, 0:03',say:'«Добрий вечір! Колодязь вичистить?»',task:'Майстер: «Колодязі мені ...»',a:'«…чіпуха»',w:['«…не до душі»','«…сняться ночами»','«…в печінках»'],e:'«Колодязі мені чіпуха». Майстер, як потім сам скаже: «То я багато колодязів чистив».'},
+{who:'Газда, 2:58',say:'«24 метра…»',task:'Майстер: «Нада ... брать тоді»',a:'«…лібьодку»',w:['«…пилосос»','«…вудку»','«…кума»'],e:'«Нада лібьодку брать тоді», «лібьодкой піднімать».'},
+{who:'Майстер, 3:14',say:'«Да, п’яти…»',task:'Продовж: «П’ятитонку ...»',a:'«…нада брать. І ставить німєдляно!»',w:['«…продав я в позаминулому році»','«…хай свиня сама тягне»','«…нада в музей»'],e:'«П’ятитонку нада брать», «і ставить німєдляно!» Ще й бур просив: «А ти мені бур принеси».'},
+{who:'Майстер, 4:06',say:'«Тіки шо питав…»',task:'Продовж: «А ... у тебе єсть?»',a:'«…баран»',w:['«…трактор»','«…кум тверезий»','«…фонарик»'],e:'«А баран у тебе єсть?» — «На колодязі?» — «Єсть баран». — «І на барану підняти».'},
+{who:'Майстер, 4:19',say:'«…і на <em>барану</em> підняти»',task:'Що таке «баран» у цій розмові?',a:'Колодязний ворот: вал із ручкою, на який намотують ланцюг',w:['Тварина, що допоможе тягнути','Упертий водій','Сусід газди'],e:'Газда перепитує «на колодязі?» і каже «єсть баран». Так у селі називають ворот, на який намотують ланцюг з відром.'},
+{who:'Газда, 4:34',say:'«Ну десь кілограм 170, 180»',task:'Майстер: «Два ...»',a:'«…цантнера. Може видержать»',w:['«…кілограма, дрібнота»','«…вагони»','«…метри»'],e:'«Дві… два цантнера», «може видержать». Центнер — це 100 кг, тож майстер округлив до 200.'},
+{who:'Газда, 5:12',say:'«Ви полізете прищепе..? Воно вас не вкусе?»',task:'Майстер: «Ні, ні… я не таких ...»',a:'«…причепував»',w:['«…кусав»','«…бачив по телевізору»','«…боюся»'],e:'«Ни, ни, ни… Ии… я не таких иии… причепував».'},
+{who:'Майстер, 7:10',say:'«Та прийшов кум, ми з ним… по шість чарок»',task:'Продовж: «Як його сісти за ...»',a:'«…руль?»',w:['«…стіл?»','«…парту?»','«…піаніно?»'],e:'Майстер чесно каже, що водій випив: «По шість чарок… як його сісти за руль?» Газда радить: «Так візьми другого, тоб не пив».'},
+{who:'Газда, 7:45',say:'«Шо ви хоч візьмете за це?»',task:'Майстер: «Почистить колодязь… Три… ...»',a:'«…три тисячі я візьму»',w:['«…пляшки горілки»','«…мішки картоплі»','«…поросяти»'],e:'«Три… три тисячі я візьму» — «Ви согласні?» — «Согласєн!»'},
+HOLY]}
+};
+const box=$('gbox');let G=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function menu(){G=null;box.innerHTML='<div class="roles">'+Object.entries(MODES).map(([k,m])=>`<button class="role" data-m="${k}">${m.icon}<div><b>${m.name}</b><span>${m.sub}</span></div></button>`).join('')+'</div>';save()}
+function start(m){G={m,i:0,s:0,o:null,picked:null};q()}
+function q(){const M=MODES[G.m],Q=M.qs[G.i];if(!G.o)G.o=shuf([Q.a,...Q.w]);
+ const done=G.picked!=null;
+ box.innerHTML=`<div class="well"><div class="q"><p class="who">${Q.who}</p><p class="say">${Q.say}</p><p class="task">${Q.task}</p><div class="opts">${G.o.map((o,k)=>`<button data-k="${k}" ${done?'disabled':''} class="${done&&o===Q.a?'ok':done&&k===G.picked?'bad':''}">${o}</button>`).join('')}</div>${done?`<div class="fb"><b>${G.o[G.picked]===Q.a?'Правильно!':'Ні.'}</b> ${Q.e}</div><div class="nav" style="margin-top:12px"><button class="go" id="gn">${G.i<9?'Далі':'Результат'}</button></div>`:''}</div>
+ <div class="q side">${M.icon}<h3>${M.name}</h3><p>Питання ${G.i+1} з 10</p><div class="bar"><i style="width:${(G.i+(done?1:0))*10}%"></i></div><p>Правильних: <b>${G.s}</b></p><button id="gm">Змінити роль</button></div></div>`;save()}
+function res(){const M=MODES[G.m],s=G.s,t=s===10?'Справжній майстер колодязів!':s>=7?'Свиню витягли, всі задоволені.':s>=4?'Лебідку взяли, а водія ні.':'Свиня досі в колодязі.';
+ box.innerHTML=`<div class="q"><p class="who">${M.name}</p><div class="big">${s} / 10</div><p class="say">${t}</p><div class="nav"><button class="go" id="ga">Ще раз</button><button id="gm">Інша роль</button></div></div>`;G.end=1;save()}
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)return start(b.dataset.m);
+ if(b.id==='gm')return menu();
+ if(b.id==='ga')return start(G.m);
+ if(b.id==='gn'){G.i++;G.o=null;G.picked=null;G.i<10?q():res();if(box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});return}
+ if(b.dataset.k!=null&&G&&G.picked==null){G.picked=+b.dataset.k;if(G.o[G.picked]===MODES[G.m].qs[G.i].a)G.s++;q()}});
+function save(){}
+menu();
+/* tabs */
+function route(){const g=location.hash==='#game';$('game').hidden=!g;$('calc').hidden=g;
+ for(const a of document.querySelectorAll('nav a'))(a.hash==='#game')===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+}
+addEventListener('hashchange',route);route();
 }
 </script>
 </body>
