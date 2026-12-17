@@ -79,7 +79,7 @@ nav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#ff
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:40px}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg button[aria-pressed=true],#mic[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:70px;resize:vertical}
 .pct{font-weight:700;color:var(--acc)}
 .yt{width:100%;aspect-ratio:9/16;max-height:46vh;background:#000;border-radius:10px;overflow:hidden}
@@ -340,6 +340,7 @@ const IDEAS={0:[["добр"],["веч","день","здрав","прив"]],7:[[
 1:[["шо там","що там","що трап","що слу","шо слу","шо таке","що таке"],["колод","почист","вичист","чист"]],24:[["йолки","ялинк","ой","ого","матір","блин","палки"]],43:[["поїдем","поїхал","їдем","поїду"]],54:[["вірьовк","верьовк","мотузк","канат","трос"],["харош","хорош","добр","міцн","товст"]],66:[["утр","ранк","зранк"]],71:[["поним","розумі","поня"],["фанар","фонар","ліхтар","світ"]],86:[["скільк","скіки","скока"],["кілогр","кіло","важ","вага"]],102:[["блять","бля","йоп","хух","ох","йо"]],115:[["лібьод","лебід","лебёд","лебедк","лібідк","лебидк"],["бра","взя","треба","нада","тре"]],131:[["утр","ранк","зранк","завтр"]],146:[["баран","ворот"],["єсть","є","маєш","есть"]],165:[["закол","зарізал","кололи"]],184:[["ні","не"],["таких","такого","більш","важч"],["причеп","чіпл","цепл","вита","тяга"]],200:[["закол","заріж"],["впуст","спуст","опуст"]],221:[["фонар","фанар","ліхтар","світ"],["диви","гляд","світ"]],231:[["побалак","поговор","розсуд","подума"]],257:[["ромн"],["дорог"]],273:[["другог","іншого","тверез"],["не пив","непив","тверез"]],296:[["да","так","ага","добре"],["согла","згод","погод"]],313:[["підчеп","зачеп","причеп","чіпл"],["собак","пса"],["свин","порос"]]};
 const loose=s=>norm(s).replace(/[іїиы]/g,'и').replace(/[єэ]/g,'е').replace(/[ьъ]/g,'').replace(/ґ/g,'г');
 function score(u,t){const w=sim(u,t.text),ids=IDEAS[t.i];if(!ids)return{p:w,w,s:null};const tx=' '+loose(u)+' ',ws=tx.trim().split(' ');let h=0;for(const id of ids)if(id.some(st=>{st=loose(st);return st.includes(' ')?tx.includes(' '+st):ws.some(x=>x.startsWith(st))}))h++;const s=Math.round(100*h/ids.length);return{p:Math.round(Math.max(w,0.4*w+0.6*s)),w,s}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const box=$('gbox');
 let G=null,yt=null,ytReady=false,timer=null,apiAsked=false;
 function loadYT(){if(apiAsked)return;apiAsked=true;window.onYouTubeIframeAPIReady=makePlayer;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{if(G)G.mute=true};document.head.appendChild(s)}
@@ -381,7 +382,7 @@ function paint(){if(!G)return;const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
   if(!G.o){const pool=TURNS[G.r].filter(x=>Math.abs(x.i-t.i)>3&&x.text!==t.text).map(x=>x.text);G.o=shuf([t.text,...shuf(pool).slice(0,3)])}
   tb.innerHTML=`<div class="row2" style="justify-content:space-between"><h3>Твоя черга, ${NAME[G.r]}</h3><div class="seg"><button data-mode="choice" aria-pressed="${G.mode==='choice'}">Варіанти</button><button data-mode="type" aria-pressed="${G.mode==='type'}">Вручну</button></div></div>`+
   (G.mode==='choice'?`<div class="opts">${G.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`:
-  `<textarea id="ta" placeholder="Скажи так, як він сказав…" aria-label="Твоя репліка"></textarea><div class="row2" style="margin-top:8px"><button class="go" id="say">Сказати</button><button id="skip">Не знаю</button></div>`);
+  `<textarea id="ta" placeholder="Напиши або надиктуй так, як він сказав…" aria-label="Твоя репліка"></textarea><div class="row2" style="margin-top:8px">${SR?'<button id="mic" aria-pressed="false">Говорити в мікрофон</button>':''}<button class="go" id="say">Сказати</button><button id="skip">Не знаю</button></div><p id="micmsg" class="src" style="margin:6px 0 0">${SR?'Розпізнаний текст можна підправити перед тим, як натиснути «Сказати».':'Мікрофон у цьому браузері недоступний, відкрий у Chrome або Safari.'}</p>`);
   if(G.mode==='type')$('ta').focus()}
  else if(G.phase==='final'){if(!G.fo)G.fo=shuf([HOLY.a,...HOLY.w]);tb.innerHTML=`<h3>${HOLY.q}</h3><div class="opts">${G.fo.map((o,k)=>`<button data-f="${k}">${o}</button>`).join('')}</div>`}
  else if(G.phase==='end'){const ok=G.final===HOLY.a,v=avg,t=v>=85?'Справжній '+({g:'газда',m:'майстер',k:'Максим'})[G.r]+'. Слово в слово!':v>=60?'Свиню витягли, всі задоволені.':v>=35?'Лібьодку взяли, а водій випивший.':'Свиня досі в колодязі.';
@@ -395,7 +396,12 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.id==='go')return next();
  if(b.dataset.mode){G.mode=b.dataset.mode;return paint()}
  if(b.dataset.k!=null&&G.phase==='answer'){const ch=G.o[+b.dataset.k],t=T();return answered(ch,ch===t.text?100:sim(ch,t.text)>=90?100:0)}
- if(b.id==='say'){const v=$('ta').value.trim();if(!v)return;const r=score(v,T());return answered(v,r.p,r.s==null?null:r)}
+ if(b.id==='mic'){if(rec){rec.stop();return}try{rec=new SR()}catch(err){$('micmsg').textContent='Мікрофон не запустився.';return}rec.lang='uk-UA';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;const ta=$('ta'),base=ta.value.trim()?ta.value.trim()+' ':'';
+ rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;ta.value=base+t};
+ rec.onerror=ev=>{const m=$('micmsg');if(m)m.textContent=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Браузер не дав доступ до мікрофона. Дозволь його в налаштуваннях сайту або впиши текст.':ev.error==='no-speech'?'Нічого не почув, спробуй ще раз.':'Не вдалося розпізнати ('+ev.error+'). Спробуй ще раз або впиши текст.'};
+ rec.onend=()=>{rec=null;const m=$('mic');if(m){m.textContent='Говорити в мікрофон';m.setAttribute('aria-pressed','false')}};
+ try{rec.start();b.textContent='Слухаю… натисни, щоб зупинити';b.setAttribute('aria-pressed','true')}catch(err){rec=null}return}
+ if(b.id==='say'){if(rec)rec.abort();const v=$('ta').value.trim();if(!v)return;const r=score(v,T());return answered(v,r.p,r.s==null?null:r)}
  if(b.id==='skip')return answered('…',0);
  if(b.dataset.f!=null){G.final=G.fo[+b.dataset.f];G.scores.push(G.final===HOLY.a?100:0);G.phase='end';stop();return paint()}
 });
