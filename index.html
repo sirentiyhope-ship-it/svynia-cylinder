@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вага свині через циліндр</title>
-<meta name="claude:search" content="Інтерактивна 3D-модель, що показує, як оцінити вагу свині, уявивши її циліндром, і вікторина про вірусний дзвінок «Свиня впала в колодязь». Повзунок перетворює свиню на циліндр, а кнопки кроків ведуть від обхвату й довжини до радіуса, об'єму та маси через густину. Модель можна обертати мишею чи пальцем; схоже на шкільну задачу з геометрії про об'єм циліндра.">
+<meta name="claude:search" content="Інтерактивна 3D-модель, що показує, як оцінити вагу свині, уявивши її циліндром, і симулятор вірусного дзвінка «Свиня впала в колодязь» з оригінальним звуком, де треба відповідати репліками героїв. Повзунок перетворює свиню на циліндр, а кнопки кроків ведуть від обхвату й довжини до радіуса, об'єму та маси через густину. Модель можна обертати мишею чи пальцем; схоже на шкільну задачу з геометрії про об'єм циліндра.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -55,37 +55,46 @@ nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bord
 nav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff}
 [hidden]{display:none!important}
 #game{max-width:1240px;margin:0 auto;padding:0 16px 40px}
-.well{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-@media(max-width:900px){.well{grid-template-columns:minmax(0,1fr)}}
+.gtitle{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:18px 0 8px}
+.src{font-size:13px;color:var(--soft)}.src a{color:inherit}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .role{text-align:start;padding:18px;min-height:0;border-radius:14px;background:var(--panel);display:flex;gap:14px;align-items:center}
 .role svg{flex:none;width:84px;height:84px}
-.role b{display:block;font-size:20px}
-.role span{color:var(--soft);font-size:15px;font-weight:400}
-.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.who{font-size:14px;color:var(--soft);margin:0 0 4px}
-.say{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:0 0 6px;font-weight:500}
-.say em{color:var(--acc);font-style:normal}
-.task{color:var(--soft);font-size:15px;margin:0 0 14px}
-.opts{display:grid;gap:10px}
-.opts button{text-align:start;padding:12px 16px;font-weight:400;font-size:17px;line-height:1.3}
-.opts button.ok{background:#2f8f4e;border-color:#2f8f4e;color:#fff}
-.opts button.bad{background:var(--acc);border-color:var(--acc);color:#fff}
-.opts button.ok,.opts button.bad{opacity:1}
-.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
-.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.role b{display:block;font-size:20px}.role span{color:var(--soft);font-size:15px;font-weight:400}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.chat{height:min(56vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px 8px;scroll-behavior:smooth}
+.b{max-width:82%;padding:8px 12px;border-radius:14px;font-size:16px;line-height:1.35;background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
+.b small{display:block;font-size:12px;color:var(--soft);margin-bottom:2px}
+.b.me{align-self:flex-end;background:#f2c3cd;color:#2b1d13;border-bottom-left-radius:14px;border-bottom-right-radius:4px}
+.b.me small{color:#6e4a52}
+.b.x{align-self:center;background:transparent;border:1px dashed var(--line);font-size:14px;color:var(--soft)}
+.b.mine{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-left-radius:14px;border-bottom-right-radius:4px}
+.b.mine small{color:#ffe1d8}
+.turn{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.turn h3{margin:0 0 8px;font-size:16px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:start;padding:10px 14px;font-weight:400;font-size:16px;line-height:1.3}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:70px;resize:vertical}
+.pct{font-weight:700;color:var(--acc)}
+.yt{width:100%;aspect-ratio:9/16;max-height:46vh;background:#000;border-radius:10px;overflow:hidden}
+@media(max-width:900px){.yt{max-height:none;aspect-ratio:16/9}}
+.yt iframe{width:100%;height:100%;border:0}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
-.side h3{margin:0 0 6px;font-size:17px}
-.side p{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.side p{margin:6px 0;font-size:15px;color:var(--soft)}
 .big{font-size:44px;font-weight:700;color:var(--acc);line-height:1}
-.gtitle{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:18px 0 8px}
-.src{font-size:13px;color:var(--soft)}
-.src a{color:inherit}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
 @media(prefers-reduced-motion:reduce){.lbl,.bar i{transition:none}}
 </style>
 </head>
 <body>
-<nav><a href="#calc">Калькулятор ваги</a><a href="#game">Гра: свиня в колодязі</a></nav>
+<nav><a href="#calc">Калькулятор ваги</a><a href="#game">Симулятор: свиня в колодязі</a></nav>
 <div id="calc">
 <header>
 <h1>Скільки важить свиня, якщо вона циліндр</h1>
@@ -118,10 +127,10 @@ nav a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#ff
 </main>
 </div>
 <section id="game" hidden>
-<h2 class="gtitle">Свиня впала в колодязь: вгадай репліку</h2>
-<p class="task">Гра за вірусним телефонним розіграшем 2023 року. Андрій зі Степуків на Полтавщині дзвонить Генадію Олександровичу, майстру колодязів: «у нас дуже велике горе случилось». Обери роль і дай 10 правильних відповідей.</p>
+<h2 class="gtitle">Свиня впала в колодязь: симулятор розмови</h2>
+<p class="task">Вірусний дзвінок 2023 року від початку до кінця, по порядку і з оригінальним звуком. Андрій зі Степуків дзвонить Генадію Олександровичу, майстру колодязів. Обери, за кого говориш. На твоїй черзі запис зупиняється, і треба сказати репліку так, як було.</p>
 <div id="gbox"></div>
-<p class="src">Факти взято з <a href="https://www.youtube.com/watch?v=sMVibM63nfw">запису</a> та статей <a href="https://life.pravda.com.ua/society/2023/04/27/254037/">Української правди</a> й <a href="https://www.unian.ua/curiosities/chi-vizhila-svinya-v-kolodyazi-virusna-istoriya-zahopila-ukrajinciv-znayshli-geroya-zapisu-audio-12237090.html">УНІАН</a>. Репліки взято із субтитрів запису, лайку прибрано.</p>
+<p class="src">Звук і текст з <a href="https://www.youtube.com/watch?v=sMVibM63nfw">запису на YouTube</a>, репліки за субтитрами без цензури. Хто що каже, де субтитри не підписані, визначено з контексту. Історія: <a href="https://life.pravda.com.ua/society/2023/04/27/254037/">Українська правда</a>, <a href="https://www.unian.ua/curiosities/chi-vizhila-svinya-v-kolodyazi-virusna-istoriya-zahopila-ukrajinciv-znayshli-geroya-zapisu-audio-12237090.html">УНІАН</a>.</p>
 </section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -311,56 +320,84 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
 <script>
 {
 const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VID='sMVibM63nfw',END=524;
+const S=[[0,"g","Добрий вечір!",0],[2,"m","Иии.., шо там?",1],[3,"g","Колодязь вичистить?",0],[5,"g","Вобщим",1],[6,"g","у нас, чоловіче добрий",0],[8,"g","дуже велике горе случилось",0],[10,"m","ну-ну..",0],[12,"g","ой, я не знаю",0],[13,"g","як вам і сказать, иххх…",0],[16,"m","..?",0],[17,"m","иииии…",1],[18,"m","колодязі мені чіпуха",0],[21,"g","ішла жінка",1],[22,"g","поратися в сарай",0],[24,"m","ну-ну-ну",0],[27,"m","щас вода добавилася",0],[29,"m","і кроти замулили воду",0],[31,"m","ааа, поняв",0],[34,"g","не забули закрить кришку",1],[36,"g","і… і… пу..",0],[37,"g","і вибігла…",0],[39,"g","і вибігла порося",0],[40,"m","аааа",0],[41,"g","і впало в колодязь, блять",0],[42,"m","йолки палки",1],[46,"g","і ми не знаєм шо робить",1],[48,"g","уже й билися, блять",0],[49,"g","шо ми уже з жінкой",0],[50,"m","так воно втопилося?",1],[52,"g","оце ж, чоловіче добре",0],[53,"g","ми не знаємо",0],[54,"g","воно ж, воно ж..",0],[56,"g","кричить там, блять",1],[57,"g","чи воно може там поламало",0],[59,"g","чи ногу, чи руки, бля",0],[60,"g","воно лижить",0],[61,"g","хтона шо робить",0],[62,"g","ми не можем його витягти",0],[63,"g","шо нам робить?",0],[64,"m","та по-о-ожди",0],[65,"x","он Максімом",0],[66,"m","поїдемо",0],[69,"m","в Степуки я доїду",0],[70,"g","а шо",0],[71,"g","по-по-поїдемо",0],[71,"g","Полтавська область",0],[72,"g","да, Лохвицький район",0],[74,"g","а чо..",0],[76,"g","та може ми приїдем і самі",0],[78,"g","машиной вас заберем",0],[79,"g","нам як би б його витягти",0],[81,"m","як його витягти?",0],[82,"g","так давайте",0],[83,"m","в нього є цей…",0],[85,"g","та в нас є вірьовки хараші",0],[86,"g","я ж кажу, все є",0],[88,"g","все є ж, да",0],[90,"m","короче так",1],[91,"m","иии…",0],[92,"m","як вас звать?",0],[94,"g","Андрей",1],[95,"m","а, Андрюха",1],[97,"m","ти приїжай завтра",0],[98,"g","та ні, не завтра!",1],[99,"g","НЕМЕДЛЯНО НАДА ЇХАТЬ!!!",0],[102,"g","НЕМЕДЛЯНО!!!",0],[103,"m","ууутром рано, нене",0],[104,"g","ні, щас його",0],[106,"m","там погріб, ти понімаєш",1],[107,"g","се не погріб, се колодязь",1],[109,"g","так у колодязь упало, воно живе",0],[111,"m","так а ііі",0],[112,"m","я понімаю",0],[113,"m","а фанарік у мене де?",0],[116,"g","до утра воно пропаде",0],[116,"g","його щас нада їхать",0],[118,"m","так, а ти…",0],[119,"g","щас не можеш приїхать?",0],[121,"m","та, а давайте побалакаєм",0],[123,"g","шо нам робить?",0],[125,"g","шо чи людей гукать",0],[126,"g","як ми його витягнем",0],[127,"g","чи може його там дорізать?",0],[129,"g","чи шо його робить?",0],[130,"m","та його не в..",1],[130,"m","скіки кілограм?",0],[132,"m","ааа, скільки його кілограм?",0],[134,"g","та воно не величке",1],[135,"g","кілограм 180, 170",0],[138,"m","та витягнем",0],[145,"m","та витягнем",0],[148,"m","воно велике, блять",0],[151,"m","се машина",0],[152,"m","йолки палки",0],[153,"m","здорове, блять",0],[154,"g","і воно ж літило головою туди, блять",1],[157,"m","хто на шо воно случилось",1],[158,"m","воно живе?",0],[160,"m","воно живе щас?",0],[162,"g","ну, кричить шось там",0],[163,"m","а шо воно там",0],[164,"g","хер його зна",0],[166,"m","хух, блять",0],[167,"m","йоп поюмать",0],[168,"m","щас поки доїде, поки тебе, поки той",0],[170,"m","воно можить і втопиться",0],[171,"m","там же глибоко",0],[175,"m","а скільки метрів у колодязі?",1],[178,"g","24 метра",1],[180,"m","оооого, блять",1],[183,"m","се йолки палки",0],[184,"m","нада лібьодку брать тоді",0],[187,"g","ну воно ж не больне",1],[188,"g","воно ж живе",0],[189,"g","його можна їсти хоть і той",0],[191,"m","та його лібьодку нада брать",0],[192,"g","та я поняв",0],[193,"m","лібьодкой піднімать",1],[194,"m","да, п'яти….",0],[195,"m","п'ятитонку нада брать",0],[197,"g","і ставить німєдляно!",0],[199,"m","а ти мені бур принеси",0],[200,"m","а то я бачив в тебе бур",0],[204,"g","ну шо, посовітуй шо",0],[206,"g","а ти не можеш?",0],[211,"g","приїхать?",0],[211,"m","та вони сами, вони сами",0],[213,"x","Хрістос Воскрєс",0],[214,"m","ну ми щас побалакаєм з жінкой",0],[216,"g","шо його робить",0],[218,"m","чи щас? чи до утра дожидать?",0],[219,"m","чи утром, да?",0],[221,"g","та ні, ні, воно втопиться",1],[225,"m","жжжінка піш..",0],[226,"m","жінка пішла",0],[227,"m","тіки шо питав",0],[229,"g","вже вже ж не можу",0],[230,"g","в мене вже серце болить",0],[231,"g","каже, ще кричить",0],[234,"m","бляха муха",0],[235,"m","любі вірьовки",0],[237,"m","і кажи: лібьодку, лібьодку",0],[239,"g","та лібьодка є",0],[241,"g","лібьодкою ми витягнем",0],[244,"g","поки по тебе приїдуть",0],[246,"g","поки туди…",0],[246,"m","а баран у тебе єсть?",1],[250,"g","на колодязі?",0],[251,"m","ааа, на колодязі",0],[253,"m","бо я думав такі",0],[254,"m","так були там попродували",0],[254,"g","єсть баран",1],[257,"m","ну харашо",1],[258,"m","можем ми..",0],[259,"m","і на барану, блять, підняти",0],[261,"g","в нас вірьовки хароші єсть",0],[263,"g","такі товсті, то і ба..",0],[266,"m","дві..",1],[268,"m","два цантнера",0],[269,"m","може видержать",0],[273,"m","ну я не знаю",0],[274,"g","ну десь кілограм 170, 180",0],[276,"m","та я поняв, поняв",0],[277,"g","ми його колоть собирались",1],[278,"g","завтра собиралися колоть",0],[283,"m","ну і за…",0],[286,"m","ну і закололи",0],[288,"g","жінка пішла підчищать",1],[290,"g","і одкрила базок",0],[291,"g","а воно вискочило, блять",0],[293,"g","і пішло туда..",0],[295,"m","їбісь ти врот",0],[295,"m","короче иии..",0],[298,"m","якшо п… мм..",0],[299,"m","ти побалакай",0],[301,"m","так, а може",0],[301,"m","так, а еслі я заберу",0],[303,"m","мені скільки людей в..",0],[304,"m","скільки людей збирать?",0],[306,"g","ну чоловік троє, четверо",1],[308,"g","о так десь",0],[309,"g","більше не нада",0],[313,"g","ви полізете прищепе..?",1],[316,"g","воно вас не вкусе?",0],[318,"m","ні, ні, ні, ні…",1],[318,"m","ии.. я не таких иии..",0],[319,"m","причепував ии.. Андрюха!",0],[323,"m","Андрій, да?",0],[324,"g","да, да, да",0],[325,"m","я не таких причепував",0],[327,"m","якщо є транспорт, і я поїду тоже",0],[330,"m","заколю і той",0],[332,"m","я вже тоді думаю, еслі шо",0],[335,"g","так може тоді його вже там тоді",0],[337,"g","заколете та вже",0],[337,"g","якось так витягнем, блять",0],[338,"m","чі, чі воно ж",0],[339,"g","та у колодязі",0],[341,"m","я, я не заколю",0],[342,"g","та я заколю!",0],[343,"m","ти заколиш?",0],[344,"g","мм.. ти.. ми..",0],[345,"g","ми тебе впустим",0],[346,"g","ну і всьо тоді",0],[349,"m","а хай завтра",0],[349,"m","воно до утра виживе?",0],[350,"m","спитай?",0],[351,"g","та ні!",0],[352,"g","його нада зразу",0],[353,"g","витягнуть",0],[355,"x","може чоловік щас не зможе приїхать?",0],[357,"m","а ти.. побалакай",0],[358,"g","може ти щас зможеш приїхать",0],[362,"m","щас я побалакаю",0],[363,"m","щас ми підем подивимся",0],[365,"m","візьмем поміряєм",0],[366,"m","скіки ж там води в колодязі, блять",0],[367,"m","чи воно плаває?!",0],[368,"m","чи воно там, блять",0],[370,"g","та ясно",0],[370,"g","тіліпається",0],[371,"m","фонарик бери",0],[372,"m","Андрюха, і дивися",0],[374,"m","Андрюх",0],[377,"g","та я чую, голова..",0],[379,"g","а вас як звать?",0],[379,"g","як вас звать, чоловіче добрий?",0],[381,"m","Генадій Олександрович звати",1],[382,"m","то я багато колодязів чистив",0],[385,"g","ага, ага…",0],[386,"g","хай вам Бог здоров'я дає, блять",0],[388,"m","да! ііі..",0],[389,"m","це й кооо…",0],[391,"m","ти побалакай, розсуди",0],[393,"m","і приїдь в Андріяшівку",0],[394,"m","мене забери",0],[395,"g","то я с..",0],[396,"m","я Стипуки знаю",0],[398,"m","то я там перечищував всіх",0],[400,"x","а він зна де Андріяшівка?",0],[401,"x","об'ясни!",0],[402,"g","а чо.",0],[402,"m","а чуєш",0],[404,"m","а. а-а… Андрюха",0],[405,"m","ти знаєш де Андріяшівка?",0],[407,"g","да, з-з… знаю!",0],[407,"g","ну знаю",0],[408,"g","я там часто бував",0],[410,"g","я туди все",0],[411,"m","я поняв",0],[412,"g","возив на-на п…",0],[414,"g","це ж у вас поїзд",0],[414,"g","у вас там ходе так же?",0],[416,"m","поїзд",0],[416,"g","да, канєшно",0],[417,"m","маршрутка",0],[419,"g","ага, ага..",0],[421,"m","Ромни",0],[424,"m","ну се.. дорога",1],[425,"m","ще така проблєма, блять",0],[427,"m","ще ж",0],[428,"m","думали колоть кабана",0],[430,"m","та прийшов кум",0],[430,"m","ми з ним ще уїбали, блять",0],[433,"m","по шість чарок, блять",0],[434,"m","і як його сісти за руль?",0],[435,"g","так то харашо!",0],[438,"g","сідай на руль",0],[440,"m","так він випив чарку",0],[441,"g","а ти випивший, да?",0],[442,"g","оце ж блять",0],[443,"m","уїбав же шість чарок",0],[445,"g","їбісь ти врот, блять",0],[446,"g","так візьми другого",1],[448,"g","візьми, тоб не пив",0],[451,"m","та оце щас",0],[451,"m","я б поміг",0],[452,"m","щас оце..",0],[454,"m","жінки чоловік..",0],[456,"m","жінки чоловік може щас прийде",0],[457,"m","та будем шось робить",0],[458,"g","ну ви..",0],[459,"g","ну ви зробите, да?",0],[461,"m","канєшно зроблю!",0],[462,"g","ага, скажіть, бо он",0],[463,"g","жінка у бока бє",0],[465,"g","шо ви хоч візьмете за це?",0],[466,"g","скажіть?",0],[468,"g","прімєрно хотя би?",0],[470,"m","иии… так кей",1],[472,"m","почистить",0],[472,"m","колодязь, а як же",0],[475,"m","почистить колодязь нада",0],[476,"m","три… три тисячі я візьму",0],[479,"g","оце витягнете порося",1],[482,"g","і почистите, три тисячі, да?",0],[483,"m","ДА!",0],[484,"g","ви согласні?",0],[486,"m","согласєн!",0],[486,"g","ми вам їсти дамо",0],[489,"g","ну і все тоді",0],[492,"m","без питань",0],[493,"m","первий поворот на Андріяшівку",0],[495,"m","та він иии я ии..",0],[496,"m","в його номер в.в..в…",0],[497,"m","в Максіма візьму",0],[498,"m","він буде передзвонювать до мене",0],[501,"g","щас ми побалакаємо",0],[503,"g","підем подивимось",0],[503,"g","може воно вже й здохло, блять",0],[505,"g","ну, а єслі шо б",0],[506,"g","там мона буде його якось..",0],[507,"g","ну підчепете, да?",0],[509,"m","підчепемо, шо хочеш зробимо!",1],[511,"m","собак підчипляли, а то..",0],[513,"m","ще й свиню не підчепем",0],[517,"g","харашо, спасіба вам",0],[519,"g","пішов я тоді до хазяйки",0],[520,"g","я дзвонитиму",0],[521,"m","спасіба",0],[521,"g","хай вам Бог здоров'я доє",0]];
+const NAME={g:'Андрій',m:'Генадій Олександрович',x:'Голоси в хаті'};
 const PIG='<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="44" r="30" fill="#f2a0b3"/><path d="M18 22l8 14-14-2z M66 22l-8 14 14-2z" fill="#e7849c"/><ellipse cx="42" cy="54" rx="13" ry="9" fill="#e7849c"/><circle cx="37" cy="54" r="2.6" fill="#3a2020"/><circle cx="47" cy="54" r="2.6" fill="#3a2020"/><circle cx="32" cy="38" r="3" fill="#3a2020"/><circle cx="52" cy="38" r="3" fill="#3a2020"/></svg>';
 const WELL='<svg viewBox="0 0 84 84" aria-hidden="true"><rect x="16" y="40" width="52" height="34" rx="3" fill="#8a6a4a"/><path d="M16 50h52M16 62h52M34 40v34M50 40v34" stroke="#6b4e33" stroke-width="2"/><path d="M20 40V14M64 40V14M14 14h56" stroke="#5a3d26" stroke-width="5" stroke-linecap="round"/><rect x="30" y="18" width="24" height="10" rx="5" fill="#c8371e"/><path d="M42 28v14" stroke="#3a2a1a" stroke-width="2"/><rect x="36" y="42" width="12" height="9" fill="#3a2a1a"/></svg>';
-const FEST=['Трійця','Івана Купала','Яблучний Спас'];
-const HOLY={who:'Хтось у хаті, 3:33',say:'«…<em>Хрістос Воскрєс!</em>»',task:'Останнє питання: яке свято було, коли записували цю розмову?',a:'Великдень',w:FEST,e:'Посеред розмови чути «Хрістос Воскрєс». Так вітаються на Великдень, тож дзвонили саме на Великдень (квітень 2023).'};
-const MODES={
-gazda:{name:'За газду',sub:'Ти Андрій зі Степуків. Майстер питає, ти відповідаєш.',icon:PIG,qs:[
-{who:'Майстер, 0:02',say:'«Иии… шо там?»',task:'З чого газда почав?',a:'«Вобщим, у нас, чоловіче добрий, дуже велике горе случилось»',w:['«Та нічо, просто так дзвоню»','«Колодязь продаю, недорого»','«Жінка виграла в лотерею»'],e:'Саме так: «у нас чоловіче добрий… дуже велике горе случилось».'},
-{who:'Майстер, 0:11',say:'«Кажіть мені»',task:'Що сталося?',a:'«Не забули закрить кришку, і вибігло порося, і впало в колодязь»',w:['«Корова залізла на хату»','«Кіт у димарі застряг»','«Кроти трактор украли»'],e:'«Не забули закрить кришку… і вибігла порося… і впало в колодязь».'},
-{who:'Майстер, 2:12',say:'«Ааа, скільки його кілограм?»',task:'Скільки важить свиня?',a:'«Та воно не величке… кілограм 180, 170»',w:['«Кіло тридцять, порося ще»','«Пів тонни, не менше»','«Як кіт, кіло п’ять»'],e:'«Та воно не величке», а тоді «кілограм 180, 170». Наш калькулятор на першій вкладці рахує в тому ж порядку.'},
-{who:'Майстер, 2:55',say:'«А скільки метрів у колодязі?»',task:'Яка глибина?',a:'«24 метра»',w:['«Метри три»','«Сто метрів»','«По коліна»'],e:'Газда каже: «24 метра». Майстер: «Там же глибоко».'},
-{who:'Майстер, 2:31',say:'«Хто на шо… воно случилось?»',task:'Як свиня впала?',a:'«Воно ж летіло головою туди»',w:['«Солдатиком, ногами вниз»','«На спину, як у ванну»','«По драбині злізло»'],e:'«Воно ж літило головою туди».'},
-{who:'Майстер, 2:40',say:'«Воно живе?»',task:'Що відповідає газда?',a:'«Ну, кричить шось там»',w:['«Спить собі тихенько»','«Плаває, йому там добре»','«Пісні співає»'],e:'«Ну кричить шось там», а раніше: «Кричить там… чи воно може там поламало… чи ногу, чи руки».'},
-{who:'Майстер, 4:50',say:'«Так шо ж воно, як вийшло?»',task:'Чия це вина?',a:'«Жінка пішла підчищать і одкрила базок, а воно вискочило»',w:['«Сусід штовхнув»','«Саме кришку відсунуло»','«Трактор налякав»'],e:'«Жінка пішла підчищать… і одкрила базок… а воно вискочило».'},
-{who:'Майстер, 3:38',say:'«Чи щас? Чи до утра дожидать?»',task:'Що каже газда?',a:'«Та ні, ні, воно втопиться!»',w:['«Та хай до весни посидить»','«Давайте після жнив»','«Як вам зручно, ми не спішимо»'],e:'«Та ні, ні, воно втопиться». А до того: «Немедляно нада їхать!»'},
-{who:'Майстер, 7:56',say:'«Почистить колодязь… три тисячі я візьму»',task:'Як погоджується газда?',a:'«ДА! Ми вам їсти дамо!»',w:['«Дорого, бувайте»','«Давайте за тисячу»','«Свинею розрахуюсь»'],e:'«І почистите, три тисячі да?» — «ДА!» — «Ви согласні?» — «Согласєн!» — «Ми вам їсти дамо».'},
-HOLY]},
-master:{name:'За витягальника',sub:'Ти Генадій Олександрович. Продовж репліку його говором.',icon:WELL,qs:[
-{who:'Газда, 0:03',say:'«Добрий вечір! Колодязь вичистить?»',task:'Майстер: «Колодязі мені ...»',a:'«…чіпуха»',w:['«…не до душі»','«…сняться ночами»','«…в печінках»'],e:'«Колодязі мені чіпуха». Майстер, як потім сам скаже: «То я багато колодязів чистив».'},
-{who:'Газда, 2:58',say:'«24 метра…»',task:'Майстер: «Нада ... брать тоді»',a:'«…лібьодку»',w:['«…пилосос»','«…вудку»','«…кума»'],e:'«Нада лібьодку брать тоді», «лібьодкой піднімать».'},
-{who:'Майстер, 3:14',say:'«Да, п’яти…»',task:'Продовж: «П’ятитонку ...»',a:'«…нада брать. І ставить німєдляно!»',w:['«…продав я в позаминулому році»','«…хай свиня сама тягне»','«…нада в музей»'],e:'«П’ятитонку нада брать», «і ставить німєдляно!» Ще й бур просив: «А ти мені бур принеси».'},
-{who:'Майстер, 4:06',say:'«Тіки шо питав…»',task:'Продовж: «А ... у тебе єсть?»',a:'«…баран»',w:['«…трактор»','«…кум тверезий»','«…фонарик»'],e:'«А баран у тебе єсть?» — «На колодязі?» — «Єсть баран». — «І на барану підняти».'},
-{who:'Майстер, 4:19',say:'«…і на <em>барану</em> підняти»',task:'Що таке «баран» у цій розмові?',a:'Колодязний ворот: вал із ручкою, на який намотують ланцюг',w:['Тварина, що допоможе тягнути','Упертий водій','Сусід газди'],e:'Газда перепитує «на колодязі?» і каже «єсть баран». Так у селі називають ворот, на який намотують ланцюг з відром.'},
-{who:'Газда, 4:34',say:'«Ну десь кілограм 170, 180»',task:'Майстер: «Два ...»',a:'«…цантнера. Може видержать»',w:['«…кілограма, дрібнота»','«…вагони»','«…метри»'],e:'«Дві… два цантнера», «може видержать». Центнер — це 100 кг, тож майстер округлив до 200.'},
-{who:'Газда, 5:12',say:'«Ви полізете прищепе..? Воно вас не вкусе?»',task:'Майстер: «Ні, ні… я не таких ...»',a:'«…причепував»',w:['«…кусав»','«…бачив по телевізору»','«…боюся»'],e:'«Ни, ни, ни… Ии… я не таких иии… причепував».'},
-{who:'Майстер, 7:10',say:'«Та прийшов кум, ми з ним… по шість чарок»',task:'Продовж: «Як його сісти за ...»',a:'«…руль?»',w:['«…стіл?»','«…парту?»','«…піаніно?»'],e:'Майстер чесно каже, що водій випив: «По шість чарок… як його сісти за руль?» Газда радить: «Так візьми другого, тоб не пив».'},
-{who:'Газда, 7:45',say:'«Шо ви хоч візьмете за це?»',task:'Майстер: «Почистить колодязь… Три… ...»',a:'«…три тисячі я візьму»',w:['«…пляшки горілки»','«…мішки картоплі»','«…поросяти»'],e:'«Три… три тисячі я візьму» — «Ви согласні?» — «Согласєн!»'},
-HOLY]}
-};
-const box=$('gbox');let G=null;
+const ROLES={g:{name:'За газду',sub:'Ти Андрій зі Степуків. У тебе свиня в колодязі, дзвониш майстру.',icon:PIG},m:{name:'За витягальника',sub:'Ти Генадій Олександрович. Тобі дзвонять увечері, а в тебе кум і шість чарок.',icon:WELL}};
+const HOLY={q:'Останнє: яке свято було в той день, коли записали розмову?',a:'Великдень',w:['Трійця','Івана Купала','Яблучний Спас'],e:'Великдень. На 3:33 хтось у хаті каже «Хрістос Воскрєс».'};
+function turns(r){const T=[];for(let i=0;i<S.length;i++)if(S[i][3]&&S[i][1]===r){let j=i;const tx=[];while(j<S.length&&S[j][1]===r&&tx.length<3&&(j===i||!S[j][3])){tx.push(S[j][2]);j++}T.push({i,j,t:S[i][0],text:tx.join(' ')})}return T}
+const TURNS={g:turns('g'),m:turns('m')};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function menu(){G=null;box.innerHTML='<div class="roles">'+Object.entries(MODES).map(([k,m])=>`<button class="role" data-m="${k}">${m.icon}<div><b>${m.name}</b><span>${m.sub}</span></div></button>`).join('')+'</div>';save()}
-function start(m){G={m,i:0,s:0,o:null,picked:null};q()}
-function q(){const M=MODES[G.m],Q=M.qs[G.i];if(!G.o)G.o=shuf([Q.a,...Q.w]);
- const done=G.picked!=null;
- box.innerHTML=`<div class="well"><div class="q"><p class="who">${Q.who}</p><p class="say">${Q.say}</p><p class="task">${Q.task}</p><div class="opts">${G.o.map((o,k)=>`<button data-k="${k}" ${done?'disabled':''} class="${done&&o===Q.a?'ok':done&&k===G.picked?'bad':''}">${o}</button>`).join('')}</div>${done?`<div class="fb"><b>${G.o[G.picked]===Q.a?'Правильно!':'Ні.'}</b> ${Q.e}</div><div class="nav" style="margin-top:12px"><button class="go" id="gn">${G.i<9?'Далі':'Результат'}</button></div>`:''}</div>
- <div class="q side">${M.icon}<h3>${M.name}</h3><p>Питання ${G.i+1} з 10</p><div class="bar"><i style="width:${(G.i+(done?1:0))*10}%"></i></div><p>Правильних: <b>${G.s}</b></p><button id="gm">Змінити роль</button></div></div>`;save()}
-function res(){const M=MODES[G.m],s=G.s,t=s===10?'Справжній майстер колодязів!':s>=7?'Свиню витягли, всі задоволені.':s>=4?'Лебідку взяли, а водія ні.':'Свиня досі в колодязі.';
- box.innerHTML=`<div class="q"><p class="who">${M.name}</p><div class="big">${s} / 10</div><p class="say">${t}</p><div class="nav"><button class="go" id="ga">Ще раз</button><button id="gm">Інша роль</button></div></div>`;G.end=1;save()}
-box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.m)return start(b.dataset.m);
- if(b.id==='gm')return menu();
- if(b.id==='ga')return start(G.m);
- if(b.id==='gn'){G.i++;G.o=null;G.picked=null;G.i<10?q():res();if(box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});return}
- if(b.dataset.k!=null&&G&&G.picked==null){G.picked=+b.dataset.k;if(G.o[G.picked]===MODES[G.m].qs[G.i].a)G.s++;q()}});
-function save(){}
-menu();
-/* tabs */
-function route(){const g=location.hash==='#game';$('game').hidden=!g;$('calc').hidden=g;
- for(const a of document.querySelectorAll('nav a'))(a.hash==='#game')===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[’'`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sim(x,y){x=norm(x);y=norm(y);if(!x||!y)return 0;return Math.max(0,Math.round(100*(1-lev(x,y)/Math.max(x.length,y.length))))}
+
+const box=$('gbox');
+let G=null,yt=null,ytReady=false,timer=null,apiAsked=false;
+function loadYT(){if(apiAsked)return;apiAsked=true;window.onYouTubeIframeAPIReady=makePlayer;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{if(G)G.mute=true};document.head.appendChild(s)}
+function makePlayer(){const el=$('ytp');if(!el||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{videoId:VID,playerVars:{playsinline:1,rel:0,controls:1,disablekb:1},events:{onReady:()=>{ytReady=true;paint()}}})}
+
+function menu(){stop();G=null;yt=null;ytReady=false;box.innerHTML='<div class="roles">'+Object.entries(ROLES).map(([k,r])=>`<button class="role" data-r="${k}">${r.icon}<div><b>${r.name}</b><span>${r.sub}</span></div></button>`).join('')+'</div>'}
+function start(r){stop();G={r,k:0,shown:0,phase:'ready',mode:G?.mode||'choice',mute:false,scores:[],mine:{},final:null};
+ box.innerHTML=`<div class="sim"><div class="q"><div class="chat" id="chat" aria-live="polite"></div><div class="turn" id="turn"></div></div>
+ <div class="q side"><div class="yt"><div id="ytp"></div></div><p id="prog"></p><div class="bar"><i id="pbar"></i></div><p id="avg"></p><div class="row2"><button id="gm">Змінити роль</button><button id="mute" aria-pressed="false">Без звуку</button></div></div></div>`;
+ ytReady=false;yt=null;if(window.YT&&YT.Player)makePlayer();else loadYT();
+ setTimeout(()=>{if(G&&!ytReady&&G.phase==='ready'){G.mute=true;paint()}},8000);
+ paint()}
+const T=()=>TURNS[G.r][G.k];
+function bubble(i){const [t,sp,tx]=S[i];const me=sp===G.r;return `<div class="b ${sp==='x'?'x':me?'me':''}"><small>${NAME[sp]}${me?' (ти, як було)':''}</small>${esc(tx)}</div>`}
+function reveal(upto){const c=$('chat');if(!c)return;while(G.shown<upto){c.insertAdjacentHTML('beforeend',bubble(G.shown));if(G.mine[G.shown])c.lastElementChild.insertAdjacentHTML('beforebegin',G.mine[G.shown]);G.shown++}c.scrollTop=c.scrollHeight}
+function stop(){clearInterval(timer);timer=null;try{yt&&ytReady&&yt.pauseVideo()}catch(e){}}
+/* play from time a until time b, revealing lines up to index stopIdx */
+function play(a,b,stopIdx,done){stop();
+ if(G.mute||!ytReady){timer=setInterval(()=>{if(G.shown<stopIdx)reveal(G.shown+1);else{stop();done()}},650);return}
+ yt.seekTo(Math.max(0,a),true);yt.playVideo();
+ timer=setInterval(()=>{const ct=yt.getCurrentTime?yt.getCurrentTime():0;let n=G.shown;while(n<stopIdx&&S[n][0]<=ct)n++;reveal(n);if(ct>=b||yt.getPlayerState&&yt.getPlayerState()===0){reveal(stopIdx);stop();done()}},150)}
+function upto(){return G.k<TURNS[G.r].length?T().i:S.length}
+function next(){/* play from current shown line to user's next turn */
+ const tgt=upto(),a=G.shown<S.length?S[G.shown][0]-0.6:END,b=G.k<TURNS[G.r].length?T().t-0.4:END;
+ G.phase='play';paint();
+ play(a,b,tgt,()=>{if(G.k<TURNS[G.r].length){G.phase='answer';G.o=null}else G.phase='final';paint()})}
+function answered(txt,pct){const t=T();G.scores.push(pct);
+ G.mine[t.i]=`<div class="b mine"><small>Ти сказав · <span>${pct}%</span></small>${esc(txt)}</div>`;
+ G.k++;next()}
+function paint(){if(!G)return;const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
+ const done=G.scores.length,avg=done?Math.round(G.scores.reduce((a,b)=>a+b,0)/done):0;
+ $('prog').textContent=`${R.name}: репліка ${Math.min(G.k+1,n)} з ${n}`;$('pbar').style.width=(done/tot*100)+'%';
+ $('avg').innerHTML=done?`Збіг у середньому: <b class="pct">${avg}%</b>`:'Збіг рахується після першої відповіді';
+ const m=$('mute');m.setAttribute('aria-pressed',G.mute);m.textContent=G.mute?'Зі звуком':'Без звуку';
+ const tb=$('turn');
+ if(G.phase==='ready')tb.innerHTML=`<h3>${ytReady||G.mute?'Готово.':'Завантажую запис…'} Ти говориш за: ${NAME[G.r]}</h3><button class="go" id="go">${G.mute?'Почати без звуку':'Почати дзвінок'}</button>`;
+ else if(G.phase==='play')tb.innerHTML=`<h3>${G.mute?'Розмова йде…':'Слухай…'}</h3>`;
+ else if(G.phase==='answer'){const t=T();
+  if(!G.o){const pool=TURNS[G.r].filter(x=>Math.abs(x.i-t.i)>3&&x.text!==t.text).map(x=>x.text);G.o=shuf([t.text,...shuf(pool).slice(0,3)])}
+  tb.innerHTML=`<div class="row2" style="justify-content:space-between"><h3>Твоя черга, ${NAME[G.r]}</h3><div class="seg"><button data-mode="choice" aria-pressed="${G.mode==='choice'}">Варіанти</button><button data-mode="type" aria-pressed="${G.mode==='type'}">Вручну</button></div></div>`+
+  (G.mode==='choice'?`<div class="opts">${G.o.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div>`:
+  `<textarea id="ta" placeholder="Скажи так, як він сказав…" aria-label="Твоя репліка"></textarea><div class="row2" style="margin-top:8px"><button class="go" id="say">Сказати</button><button id="skip">Не знаю</button></div>`);
+  if(G.mode==='type')$('ta').focus()}
+ else if(G.phase==='final'){if(!G.fo)G.fo=shuf([HOLY.a,...HOLY.w]);tb.innerHTML=`<h3>${HOLY.q}</h3><div class="opts">${G.fo.map((o,k)=>`<button data-f="${k}">${o}</button>`).join('')}</div>`}
+ else if(G.phase==='end'){const ok=G.final===HOLY.a,v=avg,t=v>=85?'Справжній '+(G.r==='g'?'газда':'майстер')+'. Слово в слово!':v>=60?'Свиню витягли, всі задоволені.':v>=35?'Лібьодку взяли, а водій випивший.':'Свиня досі в колодязі.';
+  tb.innerHTML=`<div class="big">${v}%</div><p class="say" style="font-size:22px;margin:6px 0">${t}</p><div class="fb">${ok?'Свято вгадано.':'Свято не вгадано.'} ${HOLY.e}</div><div class="row2" style="margin-top:12px"><button class="go" id="again">Ще раз</button><button id="gm2">Інша роль</button></div>`}
 }
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r)return start(b.dataset.r);
+ if(b.id==='gm'||b.id==='gm2')return menu();
+ if(b.id==='again')return start(G.r);
+ if(b.id==='mute'){G.mute=!G.mute;if(G.mute)stop();paint();if(G.phase==='play')next();return}
+ if(b.id==='go')return next();
+ if(b.dataset.mode){G.mode=b.dataset.mode;return paint()}
+ if(b.dataset.k!=null&&G.phase==='answer'){const ch=G.o[+b.dataset.k],t=T();return answered(ch,ch===t.text?100:sim(ch,t.text)>=90?100:0)}
+ if(b.id==='say'){const v=$('ta').value.trim();if(!v)return;return answered(v,sim(v,T().text))}
+ if(b.id==='skip')return answered('…',0);
+ if(b.dataset.f!=null){G.final=G.fo[+b.dataset.f];G.scores.push(G.final===HOLY.a?100:0);G.phase='end';stop();return paint()}
+});
+box.addEventListener('keydown',e=>{if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('say').click()}});
+menu();
+function route(){const g=location.hash==='#game';$('game').hidden=!g;$('calc').hidden=g;if(!g)stop();
+ for(const a of document.querySelectorAll('nav a'))(a.hash==='#game')===g?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 addEventListener('hashchange',route);route();
 }
 </script>
