@@ -355,24 +355,32 @@ function score(u,t){const w=sim(u,t.text),ids=IDEAS[t.i]||autoIdeas(t.text);if(!
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const box=$('gbox');
 let G=null,yt=null,ytReady=false,timer=null,apiAsked=false;
-function loadYT(){if(apiAsked)return;apiAsked=true;window.onYouTubeIframeAPIReady=makePlayer;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{if(G)G.mute=true};document.head.appendChild(s)}
-function makePlayer(){const el=$('ytp');if(!el||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{videoId:VID,playerVars:{playsinline:1,rel:0,controls:1,disablekb:1},events:{onReady:()=>{ytReady=true;paint()}}})}
+function loadYT(){if(apiAsked)return;apiAsked=true;window.onYouTubeIframeAPIReady=makePlayer;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;ytFail()};document.head.appendChild(s)}
+/* звук не завантажився: граємо далі без звуку і кажемо про це */
+function ytFail(){if(!G)return;const w=G.wait;G.wait=false;G.mute=true;G.autoMute=true;G.note='Запис не завантажився, тому розмова йде без звуку. Перевір інтернет і натисни «Зі звуком».';paint();if(w&&G.phase==='play')next()}
+function ensureYT(){if(ytReady)return;if(window.YT&&YT.Player){if(!yt)makePlayer()}else loadYT();clearTimeout(ensureYT.t);ensureYT.t=setTimeout(()=>{if(G&&G.wait&&!ytReady)ytFail()},12000)}
+function makePlayer(){const el=$('ytp');if(!el||!window.YT||!YT.Player)return;yt=new YT.Player('ytp',{videoId:VID,playerVars:{playsinline:1,rel:0,controls:1,disablekb:1},events:{onReady:()=>{ytReady=true;if(!G)return;if(G.autoMute){G.mute=false;G.autoMute=false;G.note=''}if(G.wait){G.wait=false;paint();next()}else paint()},
+ onStateChange:e=>{if(!G||!G.blocked||e.data!==1)return;G.blocked=false;/* користувач сам натиснув ▶: повертаємо запис на потрібне місце */
+  if(Math.abs(yt.getCurrentTime()-G.playFrom)>3)yt.seekTo(G.playFrom,true);paint()}}})}
 
 function menu(){stop();G=null;yt=null;ytReady=false;box.innerHTML='<div class="roles">'+Object.entries(ROLES).map(([k,r])=>`<button class="role" data-r="${k}">${r.icon}<div><b>${r.name}</b><span>${r.sub}</span></div></button>`).join('')+'</div>'}
 function start(r){stop();TURNS[r]=shuf(ALL[r]).slice(0,20).sort((a,b)=>a.i-b.i);G={r,k:0,shown:0,phase:'ready',mode:G?.mode||'choice',mute:false,scores:[],mine:{},final:null};
  const O=r==='g'?'m':'g';box.innerHTML=`<div class="sim"><div class="q"><div class="callhead">${O==='m'?WELL:PIG}<b>${NAME[O]}</b><div id="ctime">00:00</div><div id="cstat" aria-live="polite"></div><div id="flash" aria-live="polite"></div></div><div class="chat" id="chat" aria-live="polite"></div><div class="turn" id="turn"></div></div>
  <div class="q side"><div class="yt"><div id="ytp"></div><div class="ytc">Відео сховано, щоб не підглядати субтитри</div></div><p id="prog"></p><div class="bar"><i id="pbar"></i></div><p id="avg"></p><div class="row2"><button id="gm">Змінити роль</button><button id="mute" aria-pressed="false">Без звуку</button></div></div></div>`;
  ytReady=false;yt=null;if(window.YT&&YT.Player)makePlayer();else loadYT();
- setTimeout(()=>{if(G&&!ytReady&&G.phase==='ready'){G.mute=true;paint()}},8000);
+ setTimeout(()=>{if(G&&!ytReady&&G.phase==='ready'){G.mute=true;G.autoMute=true;paint()}},8000);
  paint()}
 const T=()=>TURNS[G.r][G.k];
 function bubble(i){const [t,sp,tx]=S[i];const me=sp===G.r;return `<div class="b ${sp==='x'?'x':me?'me':''}"><small>${NAME[sp]}${me?' (ти, як було)':''}</small>${esc(tx)}</div>`}
 function reveal(upto){const c=$('chat');if(!c)return;while(G.shown<upto){c.insertAdjacentHTML('beforeend',bubble(G.shown));if(G.mine[G.shown])c.lastElementChild.insertAdjacentHTML('beforebegin',G.mine[G.shown]);G.shown++}c.scrollTop=c.scrollHeight}
-function stop(){clearInterval(timer);timer=null;try{yt&&ytReady&&yt.pauseVideo()}catch(e){}}
+function stop(){clearInterval(timer);timer=null;clearTimeout(play.w);if(G)G.blocked=false;try{yt&&ytReady&&yt.pauseVideo()}catch(e){}}
 /* play from time a until time b, revealing lines up to index stopIdx */
 function play(a,b,stopIdx,done){stop();
  if(G.mute||!ytReady){timer=setInterval(()=>{if(G.shown<stopIdx)reveal(G.shown+1);else{stop();done()}},650);return}
- yt.seekTo(Math.max(0,a),true);yt.playVideo();
+ G.playFrom=Math.max(0,a);yt.seekTo(G.playFrom,true);yt.playVideo();
+ /* телефони часто не дають сайту самому запустити звук у вбудованому відео: тоді просимо торкнутися ▶ */
+ const t0=yt.getCurrentTime?yt.getCurrentTime():0;
+ play.w=setTimeout(()=>{if(!G||!timer)return;const st=yt.getPlayerState?yt.getPlayerState():-1;if(st!==1&&st!==3&&Math.abs((yt.getCurrentTime?yt.getCurrentTime():0)-t0)<0.5){G.blocked=true;paint();const v=box.querySelector('.yt');v&&v.scrollIntoView({behavior:'smooth',block:'center'})}},2500);
  timer=setInterval(()=>{const ct=yt.getCurrentTime?yt.getCurrentTime():0;let n=G.shown;while(n<stopIdx&&S[n][0]<=ct)n++;reveal(n);if(ct>=b||yt.getPlayerState&&yt.getPlayerState()===0){reveal(stopIdx);stop();done()}},150)}
 function upto(){return G.k<TURNS[G.r].length?T().i:S.length}
 function next(){/* play from current shown line to user's next turn */
@@ -398,15 +406,16 @@ function paintCall(){const tb=$('turn'),cs=$('cstat'),btns=`<div class="row2" st
   if(!rec&&G.autoFor!==G.phase+G.k){G.autoFor=G.phase+G.k;setTimeout(listen,250)}}
  else if(G.phase==='ready'){cs.textContent='Вхідний дзвінок…'}
 }
-function paint(){if(!G)return;const simEl=box.querySelector('.sim');if(simEl){simEl.classList.toggle('call',G.mode==='call');simEl.classList.toggle('hide',G.phase==='answer'||G.phase==='final')}const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
+function paint(){if(!G)return;const simEl=box.querySelector('.sim');if(simEl){simEl.classList.toggle('call',G.mode==='call');simEl.classList.toggle('hide',G.phase==='answer'||G.phase==='final');simEl.classList.toggle('blocked',!!G.blocked)}const R=ROLES[G.r],n=TURNS[G.r].length,tot=n+1;
  const done=G.scores.length,avg=done?Math.round(G.scores.reduce((a,b)=>a+b,0)/done):0;
  $('prog').textContent=`${R.name}: репліка ${Math.min(G.k+1,n)} з ${n}`;$('pbar').style.width=(done/tot*100)+'%';
  $('avg').innerHTML=done?`Збіг у середньому: <b class="pct">${avg}%</b>`:'Збіг рахується після першої відповіді';
  const m=$('mute');m.setAttribute('aria-pressed',G.mute);m.textContent=G.mute?'Зі звуком':'Без звуку';
  const tb=$('turn');
+ if(G.phase==='play'&&(G.blocked||G.wait)){$('cstat')&&($('cstat').textContent='');tb.innerHTML=G.wait?'<h3>Завантажую звук…</h3>':`<h3>Телефон не дав увімкнути звук сам</h3><p class="src" style="font-size:16px">Торкнись ▶ на відео ${innerWidth<=900?'вище':'праворуч'}. Далі звук піде сам, натискати більше не треба.</p><div class="row2"><button id="nosnd">Далі без звуку</button></div>`;return}
  if(G.mode==='call'&&G.phase!=='end'&&G.phase!=='ready')return paintCall();if(G.mode==='call'&&G.phase==='ready')paintCall();
  if(G.phase==='ready')tb.innerHTML=`<h3>${ytReady||G.mute?'Готово.':'Завантажую запис…'} Ти говориш за: ${NAME[G.r]}</h3><div class="row2" style="justify-content:space-between"><button class="go" id="go">${G.mute?'Почати без звуку':G.mode==='call'?'Прийняти дзвінок':'Почати дзвінок'}</button>${SEG()}</div>`;
- else if(G.phase==='play')tb.innerHTML=`<h3>${G.mute?'Розмова йде…':'Слухай…'}</h3>`;
+ else if(G.phase==='play')tb.innerHTML=`<h3>${G.mute?'Розмова йде…':'Слухай…'}</h3>${G.note?`<p class="src">${G.note}</p>`:''}`;
  else if(G.phase==='answer'){const t=T();
   if(!G.o){const pool=TURNS[G.r].filter(x=>Math.abs(x.i-t.i)>3&&x.text!==t.text).map(x=>x.text);G.o=shuf([t.text,...shuf(pool).slice(0,3)])}
   tb.innerHTML=`<div class="row2" style="justify-content:space-between"><h3>Твоя черга, ${NAME[G.r]}</h3>${SEG()}</div>`+
@@ -421,7 +430,10 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.r)return start(b.dataset.r);
  if(b.id==='gm'||b.id==='gm2'){if(rec)rec.abort();return menu()}
  if(b.id==='again')return start(G.r);
- if(b.id==='mute'){G.mute=!G.mute;if(G.mute)stop();paint();if(G.phase==='play')next();return}
+ if(b.id==='mute'){G.mute=!G.mute;G.autoMute=false;G.note='';stop();
+  if(!G.mute&&!ytReady){ensureYT();if(G.phase==='play'){G.wait=true;return paint()}}
+  G.wait=false;paint();if(G.phase==='play')next();return}
+ if(b.id==='nosnd'){G.mute=true;stop();paint();return next()}
  if(b.id==='go'){if(G.mode==='call')G.callStart=Date.now();return next()}
  if(b.dataset.mode){G.mode=b.dataset.mode;if(G.mode==='call'){G.callStart=G.callStart||Date.now();G.autoFor=G.phase+G.k;paint();if(G.phase==='answer'||G.phase==='final')listen();return}if(rec)rec.abort();return paint()}
  if(b.id==='mic2'){if(rec){rec.stop();return}return listen()}
